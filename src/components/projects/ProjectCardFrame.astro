@@ -14,10 +14,10 @@ const resolvedTilt = tilt ?? (variant === "featured" ? "-0.35deg" : "0deg");
 
 <div
 	class:list={[
-		"taped-frame bg-paper shadow-paper-rest group-hover:shadow-paper-hover group-focus-within:shadow-paper-hover border-border-soft-token flex w-full rotate-(--card-tilt) flex-col border p-3.5 transition-[box-shadow,transform] duration-200 ease-out [--tape-top:0] [--tape-z-index:1] group-focus-within:-translate-y-1 group-hover:-translate-y-1 max-sm:rotate-0",
+		"taped-frame taped-frame-flush bg-paper shadow-paper-rest group-hover:shadow-paper-hover group-focus-within:shadow-paper-hover border-border-soft-token flex w-full rotate-(--card-tilt) flex-col border p-3.5 transition duration-200 ease-out group-focus-within:-translate-y-1 group-hover:-translate-y-1 max-sm:rotate-0",
 		variant === "grid" ? "max-md:p-4" : undefined,
 		className,
 	]}
-	style={`--card-tilt: ${resolvedTilt};`}>
+	style={{ "--card-tilt": resolvedTilt }}>
 	<slot />
 </div>

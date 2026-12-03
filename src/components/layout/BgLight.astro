@@ -4,7 +4,7 @@
 		aria-hidden="true">
 	</div>
 	<div class="pointer-events-none absolute inset-0 z-0 opacity-30 mix-blend-multiply">
-		<svg class="grain-svg">
+		<svg class="block size-full">
 			<filter id="grain">
 				<feTurbulence
 					type="fractalNoise"
@@ -22,29 +22,3 @@
 	</div>
 	<slot />
 </div>
-
-<style>
-	.grain-svg {
-		display: block;
-		width: 100%;
-		height: 100%;
-	}
-
-	.bg-light-grid {
-		background-image:
-			linear-gradient(var(--color-grid-line) 1px, transparent 1px),
-			linear-gradient(90deg, var(--color-grid-line) 1px, transparent 1px),
-			linear-gradient(var(--color-grid-line-alt) 1px, transparent 1px),
-			linear-gradient(90deg, var(--color-grid-line-alt) 1px, transparent 1px);
-		background-size:
-			15px 15px,
-			15px 15px,
-			30px 30px,
-			30px 30px;
-		background-position:
-			0 0,
-			0 0,
-			0 0,
-			0 0;
-	}
-</style>

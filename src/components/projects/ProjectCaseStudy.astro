@@ -24,14 +24,13 @@ const inlineGalleryTilts = [
 ] as const;
 ---
 
-<div
-	class="mx-auto mt-4 grid w-full grid-cols-[13rem_minmax(0,1fr)] items-start gap-10 max-[1142px]:grid-cols-1">
+<div class="case-study-layout max-sidebar:grid-cols-1 mx-auto mt-4 grid w-full items-start gap-10">
 	<Sidebar
 		client:load
 		headingSelector={headingSelector}
 	/>
 	<article
-		class="project-content mx-0 flex w-full flex-col gap-12 pl-4 [--section-copy-max-width:44rem] [--section-media-max-width:28rem] [--section-stack-max-width:44rem] [--text-measure:66ch] max-sm:px-0"
+		class="project-content mx-0 flex w-full flex-col gap-12 pl-4 max-sm:px-0"
 		data-scrollspy-root>
 		{
 			sections.map((section, sectionIndex) => {
@@ -61,14 +60,14 @@ const inlineGalleryTilts = [
 				return (
 					<section
 						class:list={[
-							"max-case-study:w-full max-case-study:max-w-(--section-stack-max-width) max-case-study:grid-cols-1 max-case-study:gap-4 mx-auto grid w-full max-w-[calc(var(--section-copy-max-width)+var(--section-media-max-width)+3rem)] min-w-0 grid-cols-[minmax(0,var(--section-copy-max-width))_minmax(18rem,var(--section-media-max-width))] items-start justify-center gap-x-12 gap-y-8",
+							"case-study-section-grid max-w-section-full max-case-study:w-full max-case-study:max-w-section-stack max-case-study:grid-cols-1 max-case-study:gap-4 mx-auto grid w-full min-w-0 items-start justify-center gap-x-12 gap-y-8",
 							`section--${variant}`,
 							sectionClass,
 						]}
-						style={`--section-media-tilt: ${mediaTilt};`}>
+						style={{ "--section-media-tilt": mediaTilt }}>
 						<div
 							class:list={[
-								"case-study-prose max-case-study:w-full max-case-study:justify-self-stretch w-full max-w-(--section-copy-max-width) min-w-0",
+								"case-study-prose max-w-section-copy max-case-study:w-full max-case-study:justify-self-stretch w-full min-w-0",
 								isCarousel ? "col-start-1 justify-self-start" : "justify-self-center",
 								isMediaOnly ? "hidden" : undefined,
 							]}>
@@ -78,17 +77,17 @@ const inlineGalleryTilts = [
 									client:load
 									galleryId={gallery.id}>
 									<template>
-										<div class="mb-6 grid grid-cols-[repeat(2,minmax(0,max-content))] justify-start gap-x-4 gap-y-5 max-sm:grid-cols-1">
+										<div class="inline-gallery-grid mb-6 grid justify-start gap-x-4 gap-y-5 max-sm:grid-cols-1">
 											{gallery.items.map((item, itemIndex) => {
 												const { tilt, shift } =
 													inlineGalleryTilts[itemIndex % inlineGalleryTilts.length];
 												return (
 													<div
 														class="taped-frame pt-tape-half max-case-study:max-w-md relative w-full max-w-84 min-w-0 justify-self-start"
-														style={`--tape-angle: calc(${tilt} + 1.2deg);`}>
+														style={{ "--tape-angle": `calc(${tilt} + 1.2deg)` }}>
 														<figure
-															class="paper-frame max-case-study:max-w-none relative m-0 flex min-h-36 w-full flex-col overflow-hidden"
-															style={`transform: rotate(${tilt}) translateY(${shift});`}>
+															class="paper-frame max-case-study:max-w-none relative m-0 flex min-h-36 w-full translate-y-(--gallery-shift) rotate-(--gallery-tilt) flex-col overflow-hidden"
+															style={{ "--gallery-tilt": tilt, "--gallery-shift": shift }}>
 															<Image
 																class="block size-full flex-1 object-cover"
 																src={item.image}
@@ -117,9 +116,11 @@ const inlineGalleryTilts = [
 									imageId={item.id}>
 									<template>
 										<div
-											class="taped-frame pt-tape-half relative mb-6 w-full max-w-[calc(var(--text-measure)*1.4)] max-sm:[&::before]:rotate-[1.2deg]"
-											style={`--inline-image-aspect-ratio: ${item.image.width} / ${item.image.height};`}>
-											<div class="paper-frame relative [aspect-ratio:var(--inline-image-aspect-ratio)] -rotate-[0.35deg] overflow-hidden bg-(--color-accent-lime) max-sm:rotate-0">
+											class="taped-frame pt-tape-half max-w-inline-image relative mb-6 w-full"
+											style={{
+												"--inline-image-aspect-ratio": `${item.image.width} / ${item.image.height}`,
+											}}>
+											<div class="paper-frame relative aspect-(--inline-image-aspect-ratio) rotate-(--tilt-subtle) overflow-hidden bg-(--color-accent-lime) max-sm:rotate-0">
 												<img
 													class="block size-full object-cover"
 													src={item.image.src}
@@ -131,7 +132,7 @@ const inlineGalleryTilts = [
 												/>
 											</div>
 											{item.caption ? (
-												<p class="font-body mt-2.5 mb-0 max-w-(--text-measure) text-sm leading-snug">
+												<p class="font-body max-w-text-measure mt-2.5 mb-0 text-sm leading-snug">
 													{item.caption}
 												</p>
 											) : null}

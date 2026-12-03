@@ -234,13 +234,13 @@
 </script>
 
 {#if items.length > 0}
-	<aside class="sticky top-[calc(var(--nav-offset)+1rem)] self-start pt-2 pl-3 max-[1142px]:hidden">
+	<aside class="top-sidebar-sticky max-sidebar:hidden sticky self-start pt-2 pl-3">
 		<nav aria-label="On this page">
 			<ul class="m-0 grid list-none gap-1 p-0">
 				{#each items as item (item.id)}
 					<li>
 						<a
-							class="group font-hand text-hand-label inline-flex py-1 leading-tight font-normal no-underline transition-[color,transform] duration-200 hover:translate-x-0.5 focus-visible:translate-x-0.5 aria-[current=location]:font-bold"
+							class="group font-hand text-hand-label inline-flex py-1 leading-tight font-normal no-underline transition duration-200 hover:translate-x-0.5 focus-visible:translate-x-0.5 aria-[current=location]:font-bold"
 							href={`#${item.id}`}
 							aria-current={item.id === activeId ? "location" : undefined}>
 							<span

@@ -29,7 +29,7 @@
 	const defaultCarouselMaxWidth = 704;
 
 	const navButtonBaseClass =
-		"pointer-events-auto font-hand text-hand-title-md bg-paper border-border-soft-token absolute top-1/2 -translate-y-1/2 cursor-pointer border px-2.5 py-1 font-bold uppercase shadow-[3px_4px_3px_var(--color-shadow-paper-button)] transition-[box-shadow,transform,opacity] duration-200 hover:-translate-y-[calc(50%+4px)] hover:shadow-[4px_5px_4px_var(--color-shadow-paper-button-hover)] focus-visible:-translate-y-[calc(50%+4px)] focus-visible:shadow-[4px_5px_4px_var(--color-shadow-paper-button-hover)] disabled:cursor-not-allowed disabled:opacity-40 max-sm:static max-sm:translate-y-0 max-sm:rotate-0 max-sm:px-2 max-sm:py-1 max-sm:hover:-translate-y-0.5 max-sm:focus-visible:-translate-y-0.5";
+		"pointer-events-auto font-hand text-hand-title-md bg-paper border-border-soft-token shadow-paper-button hover:shadow-paper-button-hover focus-visible:shadow-paper-button-hover hover:-translate-y-carousel-btn-hover focus-visible:-translate-y-carousel-btn-hover absolute top-1/2 -translate-y-1/2 cursor-pointer border px-2.5 py-1 font-bold uppercase transition duration-200 disabled:cursor-not-allowed disabled:opacity-40 max-sm:static max-sm:translate-y-0 max-sm:rotate-0 max-sm:px-2 max-sm:py-1 max-sm:hover:-translate-y-0.5 max-sm:focus-visible:-translate-y-0.5";
 
 	let currentIndex = $state(0);
 	let activePointerId: number | null = null;
@@ -178,13 +178,13 @@
 </script>
 
 <div
-	class={`max-case-study:max-w-full grid w-full max-w-[min(57.4vw,var(--section-carousel-max-width))] min-w-0 gap-3 self-center max-sm:max-w-full ${className}`}
+	class={`carousel-max-w max-case-study:max-w-full grid w-full min-w-0 gap-3 self-center max-sm:max-w-full ${className}`}
 	style={`--section-carousel-max-width: ${carouselMaxWidth}px;`}>
 	<div
 		class="taped-frame pt-tape-half relative min-w-0"
 		style="--tape-angle: calc(var(--section-media-tilt, 0deg) + 1.2deg);">
 		<div
-			class="paper-frame max-sm:bg-paper relative max-w-full min-w-0 rotate-[var(--section-media-tilt,0deg)] touch-pan-y max-sm:rotate-0"
+			class="paper-frame max-sm:bg-paper relative max-w-full min-w-0 rotate-(--section-media-tilt) touch-pan-y max-sm:rotate-0"
 			role="group"
 			aria-label="Project media carousel"
 			onpointerdown={handlePointerDown}
@@ -192,8 +192,8 @@
 			onpointerup={handlePointerUp}
 			onpointercancel={handlePointerCancel}>
 			<div
-				class="flex w-full min-w-0 transition-transform duration-250 ease-out motion-reduce:transition-none"
-				style={`transform: translateX(${activeIndex * -100}%);`}>
+				class="flex w-full min-w-0 translate-x-(--carousel-x) transition-transform duration-250 ease-out motion-reduce:transition-none"
+				style={`--carousel-x: ${activeIndex * -100}%;`}>
 				{#each items as item, index (item.image.src)}
 					<div
 						class={`max-sm:bg-paper relative flex w-full min-w-full shrink-0 items-end overflow-hidden max-sm:grid max-sm:aspect-auto max-sm:grid-cols-1 max-sm:items-stretch ${slideAspectClass} ${slideBgClass}`}
@@ -236,7 +236,7 @@
 				{#each items as carouselItem, dotIndex (carouselItem.image.src)}
 					<button
 						type="button"
-						class="size-3 cursor-pointer rounded-full border-0 bg-(--color-indicator-light) p-0 transition-[transform,background-color,opacity] duration-200 hover:scale-110 hover:bg-(--color-indicator-light-hover) focus-visible:scale-110 focus-visible:bg-(--color-indicator-light-hover) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent) aria-[current=true]:scale-120 aria-[current=true]:bg-(--color-indicator-light-active) max-sm:bg-(--color-indicator-dark) max-sm:hover:bg-(--color-indicator-dark-hover) max-sm:focus-visible:bg-(--color-indicator-dark-hover) max-sm:aria-[current=true]:bg-(--color-indicator-dark-active)"
+						class="focus-visible:outline-accent size-3 cursor-pointer rounded-full border-0 bg-(--color-indicator-light) p-0 transition duration-200 hover:scale-110 hover:bg-(--color-indicator-light-hover) focus-visible:scale-110 focus-visible:bg-(--color-indicator-light-hover) focus-visible:outline-2 focus-visible:outline-offset-3 aria-[current=true]:scale-120 aria-[current=true]:bg-(--color-indicator-light-active) max-sm:bg-(--color-indicator-dark) max-sm:hover:bg-(--color-indicator-dark-hover) max-sm:focus-visible:bg-(--color-indicator-dark-hover) max-sm:aria-[current=true]:bg-(--color-indicator-dark-active)"
 						onclick={() => goTo(dotIndex)}
 						aria-label={`Go to slide ${dotIndex + 1}: ${carouselItem.title ?? carouselItem.alt}`}
 						aria-current={dotIndex === activeIndex ? "true" : "false"}
@@ -248,7 +248,7 @@
 			class="top-tape-half pointer-events-none absolute inset-x-0 bottom-0 z-3 max-sm:pointer-events-auto max-sm:static max-sm:mt-1.5 max-sm:flex max-sm:justify-between max-sm:gap-3">
 			<button
 				type="button"
-				class={`${navButtonBaseClass} left-3 -rotate-[1.5deg]`}
+				class={`${navButtonBaseClass} left-3 -rotate-1`}
 				onclick={goPrev}
 				aria-label="Previous slide"
 				disabled={!hasMultipleSlides || activeIndex === 0}>
@@ -256,7 +256,7 @@
 			</button>
 			<button
 				type="button"
-				class={`${navButtonBaseClass} right-3 rotate-[1.5deg]`}
+				class={`${navButtonBaseClass} right-3 rotate-1`}
 				onclick={goNext}
 				aria-label="Next slide"
 				disabled={!hasMultipleSlides || activeIndex === maxIndex}>

@@ -1,4 +1,5 @@
 import eslint from "@eslint/js";
+import { plugin as shadcn } from "@shadcn/lint";
 import eslintConfigPrettier from "eslint-config-prettier";
 import eslintPluginAstro from "eslint-plugin-astro";
 import eslintPluginSvelte from "eslint-plugin-svelte";
@@ -65,6 +66,27 @@ export default tseslint.config(
 				parser: tseslint.parser,
 				extraFileExtensions: [".svelte"],
 			},
+		},
+	},
+	{
+		files: ["**/*.{astro,svelte,ts}"],
+		plugins: { shadcn },
+		settings: {
+			shadcn: {
+				note: "Use theme tokens and @utility helpers from src/styles/global.css.",
+			},
+		},
+		rules: {
+			"shadcn/no-raw-colors": "error",
+		},
+	},
+	{
+		// Enforced on migrated directories; expand as remaining pages/components move off legacy <style> and arbitrary brackets.
+		files: ["src/components/projects/**/*.{astro,svelte,ts}"],
+		plugins: { shadcn },
+		rules: {
+			"shadcn/no-arbitrary-values": "error",
+			"shadcn/no-inline-styles": "error",
 		},
 	},
 	eslintConfigPrettier,
