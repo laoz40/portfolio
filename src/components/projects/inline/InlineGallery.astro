@@ -1,0 +1,100 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+interface GalleryItem {
+	image: ImageMetadata;
+	alt: string;
+	caption?: string;
+}
+
+interface Props {
+	items: GalleryItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<div
+	class="inline-gallery mb-6 grid grid-cols-[repeat(2,minmax(0,max-content))] justify-start gap-x-4 gap-y-[1.35rem] max-sm:grid-cols-1">
+	{
+		items.map((item) => (
+			<div class="inline-gallery__frame taped-frame max-case-study:max-w-[min(100%,28rem)] relative w-full max-w-84 min-w-0 justify-self-start pt-[calc(var(--size-project-tape-height)*0.5)]">
+				<figure class="inline-gallery__tile paper-frame">
+					<Image
+						class="inline-gallery__image"
+						src={item.image}
+						alt={item.alt}
+						width={item.image.width}
+						height={item.image.height}
+						loading="lazy"
+						decoding="async"
+					/>
+					{item.caption ? (
+						<figcaption class="inline-gallery__caption">{item.caption}</figcaption>
+					) : null}
+				</figure>
+			</div>
+		))
+	}
+</div>
+
+<style>
+	.inline-gallery__tile {
+		display: flex;
+		flex-direction: column;
+		position: relative;
+		width: 100%;
+		min-height: 9rem;
+		overflow: hidden;
+		margin: 0;
+		transform: rotate(var(--inline-gallery-tilt, 0deg)) translateY(var(--inline-gallery-shift, 0px));
+	}
+
+	.inline-gallery__image {
+		display: block;
+		width: 100%;
+		height: 100%;
+		flex: 1;
+		object-fit: cover;
+	}
+
+	.inline-gallery__caption {
+		font-family: var(--font-sans);
+		font-size: 0.9rem;
+		line-height: 1.4;
+		margin: 0;
+		padding: 0.75rem 0.85rem 0.8rem;
+		background: var(--color-surface-paper);
+	}
+
+	.inline-gallery__frame:nth-child(4n + 1) {
+		--inline-gallery-tilt: -0.2deg;
+		--inline-gallery-shift: -1px;
+		--tape-angle: calc(var(--inline-gallery-tilt) + 1.2deg);
+	}
+
+	.inline-gallery__frame:nth-child(4n + 2) {
+		--inline-gallery-tilt: -0.3deg;
+		--inline-gallery-shift: 1px;
+		--tape-angle: calc(var(--inline-gallery-tilt) + 1.2deg);
+	}
+
+	.inline-gallery__frame:nth-child(4n + 3) {
+		--inline-gallery-tilt: 0.2deg;
+		--inline-gallery-shift: -1px;
+		--tape-angle: calc(var(--inline-gallery-tilt) + 1.2deg);
+	}
+
+	.inline-gallery__frame:nth-child(4n + 4) {
+		--inline-gallery-tilt: -0.2deg;
+		--inline-gallery-shift: 1px;
+		--tape-angle: calc(var(--inline-gallery-tilt) + 1.2deg);
+	}
+
+	@media (max-width: 1450px) {
+		.inline-gallery__tile {
+			max-width: none;
+		}
+	}
+</style>

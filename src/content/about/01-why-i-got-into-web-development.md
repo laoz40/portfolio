@@ -1,11 +1,8 @@
 ---
 title: Why I got into web development
-section:
-  media:
-    type: image
-    variant: taped
-    image: ../../assets/about/first-website.webp
-    alt: My first ever website made with HTML and CSS (its really bad)
+image: ../../assets/about/first-website.webp
+imageAlt: My first ever website made with HTML and CSS (its really bad)
+imageVariant: taped
 ---
 
 I first started "coding" at 11 by editing Team Fortress 2 (video game) HUDs. I loved

@@ -1,0 +1,107 @@
+---
+interface Props {
+	variant?: "contentOnly" | "media" | "featured" | "carousel";
+	mediaOnly?: boolean;
+	handwritingList?: boolean;
+	class?: string;
+}
+
+const {
+	variant = "contentOnly",
+	mediaOnly = false,
+	handwritingList = false,
+	class: className,
+} = Astro.props;
+---
+
+<section
+	class:list={[
+		"section max-case-study:grid-cols-1 max-case-study:gap-4 mx-auto grid min-w-0 grid-cols-[minmax(0,var(--section-copy-max-width))_minmax(18rem,var(--section-media-column-width,var(--section-media-max-width)))] items-start justify-center gap-x-12 gap-y-8",
+		`section--${variant}`,
+		mediaOnly && "section--media-only",
+		handwritingList && "section-handwriting-list",
+		className,
+	]}>
+	<div class="section-copy min-w-0">
+		<slot />
+	</div>
+	<slot name="media" />
+</section>
+
+<style>
+	.section:nth-of-type(odd) {
+		--section-media-tilt: -0.4deg;
+	}
+
+	.section:nth-of-type(even) {
+		--section-media-tilt: 0.4deg;
+	}
+
+	.section {
+		width: min(
+			100%,
+			calc(
+				var(--section-copy-max-width) +
+					var(--section-media-column-width, var(--section-media-max-width)) + 3rem
+			)
+		);
+		margin-inline: auto;
+	}
+
+	.section-copy {
+		width: min(100%, var(--section-copy-max-width));
+		justify-self: center;
+	}
+
+	.section--featured :global(.section-media-frame) {
+		grid-column: 1 / -1;
+		width: 100%;
+		justify-self: center;
+	}
+
+	.section--featured :global(.section-media--embed) {
+		min-height: 0;
+	}
+
+	.section--carousel :global(.section-carousel) {
+		position: static;
+		grid-column: 1 / -1;
+	}
+
+	.section--carousel .section-copy {
+		grid-column: 1;
+		justify-self: start;
+	}
+
+	.section--media-only .section-copy {
+		display: none;
+	}
+
+	.section--carousel :global(.section-carousel-slide) {
+		min-height: 0;
+	}
+
+	.section.section-handwriting-list :global(li) {
+		font-family: var(--font-handwriting);
+		font-size: var(--type-hand-size-label);
+		color: inherit;
+		text-wrap: balance;
+		line-height: 1.15;
+		margin-top: 1rem;
+	}
+
+	@media (max-width: 1450px) {
+		.section {
+			width: min(100%, var(--section-stack-max-width));
+		}
+
+		.section-copy {
+			width: 100%;
+			justify-self: stretch;
+		}
+
+		.section--carousel .section-copy {
+			justify-self: stretch;
+		}
+	}
+</style>

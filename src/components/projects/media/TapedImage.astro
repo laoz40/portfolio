@@ -1,0 +1,34 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+interface Props {
+	src: ImageMetadata;
+	alt?: string;
+	caption?: string;
+}
+
+const { src, alt, caption } = Astro.props;
+---
+
+<figure
+	class="section-media-frame taped-frame max-case-study:w-full min-case-study:w-[min(var(--section-media-visual-max-width,var(--section-media-max-width)),max(100%,var(--section-media-visual-max-width,var(--section-media-max-width))))] min-case-study:justify-self-start w-[min(100%,var(--section-media-max-width))] min-w-0 self-center pt-[calc(var(--size-project-tape-height)*0.5)] max-sm:[&::before]:rotate-[1.2deg]"
+	style={`--section-media-max-width: ${src.width}px; --section-media-aspect-ratio: ${src.width} / ${src.height}; --tape-angle: calc(var(--section-media-tilt, 0deg) + 1.2deg);`}>
+	<div
+		class="section-media paper-frame relative [aspect-ratio:var(--section-media-aspect-ratio)] min-w-0 rotate-[var(--section-media-tilt,0deg)] overflow-hidden max-sm:rotate-0">
+		<Image
+			class="section-media-image block h-full w-full object-cover"
+			src={src}
+			alt={alt ?? ""}
+			width={src.width}
+			height={src.height}
+			loading="lazy"
+			decoding="async"
+		/>
+	</div>
+	{
+		caption ? (
+			<figcaption class="font-hand text-hand-label mt-3 leading-[1.4]">{caption}</figcaption>
+		) : null
+	}
+</figure>

@@ -1,11 +1,8 @@
 ---
 title: Hobbies
-section:
-  media:
-    type: image
-    variant: raw
-    image: ../../assets/about/hobbies.webp
-    alt: Drawings of hobbies
+image: ../../assets/about/hobbies.webp
+imageAlt: Drawings of hobbies
+imageVariant: raw
 ---
 
 I love to play tabbletennis. It's so addicting and the skill ceiling is so

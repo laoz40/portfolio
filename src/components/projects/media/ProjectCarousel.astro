@@ -1,0 +1,28 @@
+---
+import type { ImageMetadata } from "astro";
+import SectionCarouselMedia from "./SectionCarouselMedia.svelte";
+
+interface CarouselItem {
+	image: ImageMetadata;
+	alt: string;
+	title?: string;
+	description?: string;
+}
+
+interface Props {
+	items: CarouselItem[];
+	imageFit?: "cover" | "contain";
+	aspectRatio?: "4:3" | "16:9";
+	background?: "default" | "black";
+}
+
+const { items, imageFit = "cover", aspectRatio = "4:3", background = "default" } = Astro.props;
+---
+
+<SectionCarouselMedia
+	client:visible
+	items={items}
+	imageFit={imageFit}
+	aspectRatio={aspectRatio}
+	background={background}
+/>

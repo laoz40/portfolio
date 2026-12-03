@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from "astro/config";
+import mdx from "@astrojs/mdx";
 import svelte from "@astrojs/svelte";
 import sitemap from "@astrojs/sitemap";
 
@@ -19,5 +20,5 @@ export default defineConfig({
 		},
 	},
 
-	integrations: [svelte(), sitemap()],
+	integrations: [mdx(), svelte(), sitemap()],
 });

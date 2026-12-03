@@ -1,0 +1,532 @@
+---
+title: Check It
+subtitle: Mobile app design
+description: I led a team to design an app that aims to improve productivity. I conducted many rounds of user testing, then iterated the design and UI to create a better experience for users.
+seoTitle: Check It App Case Study | Leo Zhou
+seoDescription: See how Leo Zhou designed Check It, a mobile app concept aimed at reducing social media usage and improving productivity through user-centred design.
+coverImage: ./cover.webp
+coverAlt: Check It Cover Image
+order: 4
+---
+
+import CaseStudySection from "../../../components/projects/CaseStudySection.astro";
+import InlineImage from "../../../components/projects/inline/InlineImage.astro";
+import ProjectBadges from "../../../components/projects/ProjectBadges.astro";
+import ProjectCarousel from "../../../components/projects/media/ProjectCarousel.astro";
+import TapedImage from "../../../components/projects/media/TapedImage.astro";
+
+import featuredImg from "./featured.webp";
+import carousel1Img from "./carousel1.webp";
+import carousel2Img from "./carousel2.webp";
+import carousel3Img from "./carousel3.webp";
+import carousel4Img from "./carousel4.webp";
+import carousel5Img from "./carousel5.webp";
+import carousel6Img from "./carousel6.webp";
+import carousel7Img from "./carousel7.webp";
+import carousel8Img from "./carousel8.webp";
+import carousel9Img from "./carousel9.webp";
+import competitorAnalysisImg from "./competitor-analysis.webp";
+import research1Img from "./research1.webp";
+import research2Img from "./research2.webp";
+import research3Img from "./research3.webp";
+import ideationImg from "./ideation.webp";
+import wireframesImg from "./wireframes.webp";
+import firstIterationImg from "./first-iteration.webp";
+import secondIteration1Img from "./second-iteration1.webp";
+import secondIteration2Img from "./second-iteration2.webp";
+import secondIteration3Img from "./second-iteration3.webp";
+import finalIteration1Img from "./final-iteration1.webp";
+import finalIteration2Img from "./final-iteration2.webp";
+import finalIteration3Img from "./final-iteration3.webp";
+import finalIteration4Img from "./final-iteration4.webp";
+import finalIteration5Img from "./final-iteration5.webp";
+import designSystemImg from "./design-system.webp";
+
+<CaseStudySection variant="featured">
+
+# Check It
+
+I led a team of three to design an app that helps people reduce social media
+use and stay productive. We began with user research to understand user
+behaviour, then turned our findings into targeted features. Through several
+rounds of user testing, we refined the flows and polished the UI to create an
+experience that improved users' productivity.
+
+<TapedImage
+	slot="media"
+	src={featuredImg}
+	alt="Check It mobile app interface preview"
+/>
+
+</CaseStudySection>
+
+<CaseStudySection>
+
+## Project Overview
+
+### About this project
+
+#### Duration
+
+<ProjectBadges items={["12 weeks"]} />
+
+#### My Responsibilities
+
+<ProjectBadges
+	items={["User Research", "Ideation", "Prototyping", "Figma", "User Testing", "UI Design"]}
+/>
+
+#### Design Brief
+
+We aimed to create a digital solution focused on personal wellbeing. Our focus
+was on reducing social media addiction by promoting healthier online habits and
+encouraging users to engage in alternative activities.
+
+</CaseStudySection>
+
+<CaseStudySection variant="carousel">
+
+## Project Showcase
+
+### What is Check It?
+
+#### Summary
+
+Check It is a mobile app that has a daily checklist to encourage different ways
+to spend time and stay productive. The app also provides a summarised social
+media feed, to help reduce FOMO and support create healthier digital habits.
+
+<ProjectCarousel
+	slot="media"
+	items={[
+		{
+			image: carousel1Img,
+			alt: "Check It interface preview for the Daily Checklist feature",
+			title: "Daily Checklist",
+			description: "Create a daily checklist to help you stay off social media and stay productive",
+		},
+		{
+			image: carousel2Img,
+			alt: "Check It interface preview for task management",
+			title: "Tasks",
+			description:
+				"Tap a task to view details, adjust reminders and repeat settings, or check your streak.",
+		},
+		{
+			image: carousel3Img,
+			alt: "Check It interface preview for adding a task",
+			title: "Adding a Task",
+			description: "Add new goals to your checklist that support focus and reduce screen time",
+		},
+		{
+			image: carousel4Img,
+			alt: "Check It interface preview for adding a task 2",
+			title: "Adding a Task",
+			description: "Add new goals to your checklist that support focus and reduce screen time",
+		},
+		{
+			image: carousel5Img,
+			alt: "Check It interface preview for phone usage statistics",
+			title: "Phone Usage Statistics",
+			description:
+				"Track your progress and spot patterns between goals and screen time. Get suggestions for better habits, especially on high-usage days.",
+		},
+		{
+			image: carousel6Img,
+			alt: "Check It interface preview for motivating friends",
+			title: "Motivate Your Friends",
+			description:
+				"See how many goals your friends have completed today and stay motivated together.",
+		},
+		{
+			image: carousel7Img,
+			alt: "Check It interface preview for friend reminders",
+			title: "Motivate Your Friends",
+			description:
+				"View a friend’s goals, give a thumbs up for completed ones, or send a gentle reminder.",
+		},
+		{
+			image: carousel8Img,
+			alt: "Check It interface preview for the social media summary",
+			title: "Social Media Summary",
+			description:
+				"Get a curated feed with only what matters, helping you scroll less and stay focused.",
+		},
+		{
+			image: carousel9Img,
+			alt: "Check It interface preview for feed controls",
+			title: "Control Your Feed",
+			description:
+				"Personalise your social media summary to only show what matters, so you aren't stuck scrolling all day.",
+		},
+	]}
+/>
+
+</CaseStudySection>
+
+<CaseStudySection>
+
+## Problem Area
+
+### People spend too much time on social media
+
+People are spending more time than ever on social media platforms. While these
+apps help with communication, excessive use is linked to issues like social
+anxiety, poor sleep, and lower productivity.
+
+The average person spends approximately 2.5 hours daily scrolling through
+platforms like Instagram, TikTok, and Facebook, with many often prioritising it
+over work and personal interactions
+
+</CaseStudySection>
+
+<CaseStudySection>
+
+## Our Goal
+
+### We want to inspire people to change
+
+#### Our Goal
+
+Our goal was to help people reduce social media use in a positive way. Rather
+than just limiting screen time, we encouraged users to spend time on meaningful
+activities, like connecting offline or enjoying hobbies. This makes taking a
+break from social media feel like a positive choice, not a restriction.
+
+#### Target Audience
+
+Young people spend a lot of time in the digital world and are especially
+affected by social media overuse. By focusing on this group, we aimed to
+understand their habits and challenges, and create a solution that encourages
+healthier use and long-term positive change.
+
+</CaseStudySection>
+
+<CaseStudySection variant="media">
+
+## Competitor Analysis
+
+### Why social media limiters don't work
+
+Most productivity solutions often rely on the user’s self-discipline and
+motivation to be effective, but without real accountability, users can easily
+ignore them.
+
+#### Example
+
+Existing productivity apps, like Forest and Stayfree, focus on restricting
+social media use by setting time limits or locking users out of certain apps.
+Most major social media platforms also include built-in tools to track and
+manage usage.
+
+These approaches can feel restrictive, and many users stop using them because
+they don’t align with what the user wants. What users really want is to find
+enjoyable alternatives that naturally make them spend less time on social
+media.
+
+<TapedImage
+	slot="media"
+	src={competitorAnalysisImg}
+	alt="Competitor analysis table"
+/>
+
+</CaseStudySection>
+
+<CaseStudySection>
+
+## User Research
+
+### Understanding user behaviour
+
+Understanding our target audience was essential to designing a solution that
+fits their needs and wants. To learn more, we used three research methods to
+gather a broad range of insights.
+
+#### Questionnaires
+
+We collected quantitative data about our target audience’s daily social media
+use. The questions focused on how social media affects their daily lives,
+including its impact on sleep and productivity.
+
+#### Interviews
+
+Our interview questions were designed to explore why people use social media regularly and how they feel it affects their lives.
+
+#### Online Ethnography
+
+We observed conversations in online forums (like Reddit) to study different
+communities and their perspectives. This online ethnography gave us valuable
+qualitative data and helped us understand how these communities interact and
+influence each other.
+
+</CaseStudySection>
+
+<CaseStudySection variant="carousel">
+
+## User Research Insights
+
+### How people use social media
+
+We used affinity diagramming to analyse our research findings. This method
+helped us organise all the qualitative data and draw useful insights from what
+people shared with us.
+
+<ProjectCarousel
+	slot="media"
+	items={[
+		{
+			image: research1Img,
+			alt: "Check It interface preview for social media habit insight",
+			title: "Social Media is a Habit",
+			description:
+				"Many participants said they used social media just to pass the time, without a clear reason. This often led to scrolling through content without thinking, which caused them to feel like they wasted their time. Many expressed this behaviour would negatively affect their productivity and mental health.",
+		},
+		{
+			image: research2Img,
+			alt: "Check It interface preview for purposeful social media use insight",
+			title: "Wanting to use with purpose",
+			description:
+				"Many people found social media useful but wanted to use it better. They hoped to waste less time on memes and random content, and see more posts that matched their interests or taught them something new.",
+		},
+		{
+			image: research3Img,
+			alt: "Check It interface preview for behaviour change insight",
+			title: "Wanting to Change Their Behaviour",
+			description:
+				"Participants often expressed that they wished to cut back on the constant consumption of content. They wanted better control over their social media use so they could focus on other important parts of their lives.",
+		},
+	]}
+/>
+
+</CaseStudySection>
+
+<CaseStudySection variant="media">
+
+## Ideation Process
+
+### Creating the concept
+
+Once we had a clear understanding of user behaviour and their needs, we began
+our ideation process. To explore creative solutions, we used methods such as
+reverse thinking, brainstorming, and sketching to generate and develop ideas.
+
+<TapedImage
+	slot="media"
+	src={ideationImg}
+	alt="Ideation methods"
+/>
+
+</CaseStudySection>
+
+<CaseStudySection>
+
+## First Iteration
+
+### Prototyping and testing the experience
+
+Using Figma, we made the first wireframes of what our app interface would begin
+to look like. I created the initial wireframe prototype by including additional
+screens to create a more holistic experience for usability testing.
+
+<InlineImage
+	src={wireframesImg}
+	alt="Check It first-iteration wireframe showing the daily checklist feature"
+/>
+
+With the main features finalised, we moved on to usability testing to guide the
+next stage of iteration. We created a test plan and cognitive walkthrough
+script to observe how users interacted with the app. Our goal was to see if it
+was easy to use and fit into users' daily lives. By watching users and
+collecting feedback, we gained valuable insights to refine the app based on
+real-world use.
+
+<InlineImage
+	src={firstIterationImg}
+	alt="Check It first-iteration screen used for usability testing and feedback"
+/>
+
+The initial iteration received positive feedback from testing. Participants
+felt the app would be helpful in boosting productivity and could fit it into
+their daily lives. They felt it would help them use social media less and stay
+focused on tasks.
+
+</CaseStudySection>
+
+<CaseStudySection>
+
+## Second and Third Iterations
+
+### Refining the experience with user feedback
+
+After iterating the design, we conducted further testing to ensure the app
+experience was easy to use and intuitive. We used a variety of testing methods
+with different types of participants. Some were everyday people, while others
+were design students who provided more detailed and usability-focused feedback.
+
+#### Think-Alouds
+
+We asked users to complete tasks while talking through their thoughts. This
+gave us useful insight into how they experienced the app and where they faced
+any confusion.
+
+#### Heuristic Evaluations
+
+This method helped us gather useful feedback by having people review the app
+based on common usability principles. This allowed us to quickly highlight
+problems that might make the app confusing, allowing us to improve the overall
+user experience.
+
+#### SUS Forms
+
+We used the System Usability Scale (SUS) to collect quick, quantitative
+feedback. Users rated their experience through the likert scale, giving us
+clear scores to measure the app’s usability.
+
+</CaseStudySection>
+
+<CaseStudySection variant="carousel">
+
+## Notable Changes
+
+### Notable changes after testing
+
+<ProjectCarousel
+	slot="media"
+	items={[
+		{
+			image: secondIteration1Img,
+			alt: "Check It interface preview for improved visual feedback",
+			title: "Lack of Visual Feedback",
+			description:
+				"Lack of visual feedback meant users were unsure if they had successfully set a goal. To fix this, we added confirmation messages to clearly show when actions were completed. This improved the app’s feedback and helped users feel more confident using it.",
+		},
+		{
+			image: secondIteration2Img,
+			alt: "Check It interface preview for updated colour palette",
+			title: "Poor Colour Palette",
+			description:
+				"The previous version used too many colours, making the design feel cluttered. The updated version used a monochromatic palette, creating a cleaner and more consistent look that highlighted key elements better.",
+		},
+		{
+			image: secondIteration3Img,
+			alt: "Check It interface preview for simplified graph summary",
+			title: "No Graph Summary",
+			description:
+				"Participants pointed out that our graph required too much cognitive load and was hard to read on mobile screens. We added a simple summary at the top of the page to highlight key information, making it quicker and easier for users to see their progress.",
+		},
+	]}
+/>
+
+</CaseStudySection>
+
+<CaseStudySection variant="carousel">
+
+## Fourth Iteration
+
+### Revisiting the project two years later
+
+<InlineImage
+	src={finalIteration1Img}
+	alt="Check It final iteration overview showing the redesigned interface"
+/>
+
+After two years, I felt the project no longer reflected how much my skills had grown. It was my first experience with working with design tools, and it was clear I didn’t know what I was doing.
+
+With improved skills and a stronger understanding of design principles, I revisited the project to refine both the concept and interface. This latest iteration features a cleaner look with clearer hierarchy and more consistency throughout the app.
+
+<ProjectCarousel
+	slot="media"
+	items={[
+		{
+			image: finalIteration2Img,
+			alt: "Check It interface preview for suggested activities",
+			title: "Suggested Activities",
+			description:
+				"I added a feature for suggested activities that users can add to their checklist. In previous iterations, this section showed insights into the most used apps, which proved to be a redundant feature for the goal of the app. It also didn’t encourage any change in behaviour and was already a standard phone feature.",
+		},
+		{
+			image: finalIteration3Img,
+			alt: "Check It interface preview for checklist goal icons",
+			title: "Icons for Checklist Goals",
+			description:
+				"Each checklist goal can be set to show an emoji to make them easier to recognise at a glance. This means the user no longer needs to scan the labels of each task, which can save them time. It also makes the checklist more visually appealing.",
+		},
+		{
+			image: finalIteration4Img,
+			alt: "Check It interface preview for friend reminders",
+			title: "Remind Friends",
+			description:
+				"I added a 'Remind Me' button to let users gently nudge their friends to complete unfinished tasks. This encourages mutual support and helps friends stay productive together.",
+		},
+		{
+			image: finalIteration5Img,
+			alt: "Check It interface preview for graph simplification",
+			title: "Graph Simplification",
+			description:
+				"I simplified the graph to make it easier to understand. It now uses a bar graph to show how many goals were completed, with a line graph overlaid to show screen time. This makes it easy to compare goal progress with screen time and see clear patterns in behaviour.",
+		},
+	]}
+/>
+
+</CaseStudySection>
+
+<CaseStudySection variant="media">
+
+## Design System
+
+### Creating the visual identity
+
+I created a design system to maintain consistency across the entire app by
+setting up variables for colors, typography, and spacing. I also created
+reusable components which helped speed up the design process. This approach
+kept the design organised and made updates easier to manage.
+
+<TapedImage
+	slot="media"
+	src={designSystemImg}
+	alt="Check it design system"
+/>
+
+</CaseStudySection>
+
+<CaseStudySection>
+
+## Reflection
+
+### What I learned from this project
+
+#### The Goal
+
+The aim was to reduce social media addiction in a positive way. Rather than
+blocking apps or limiting screen time, the solution encourages people to spend
+more time on meaningful activities. I believe we achieved this goal, as the
+approach feels rewarding instead of restrictive.
+
+#### Value of Feedback
+
+I learned how valuable outside feedback can be. Some of the most useful
+insights came from people who weren’t involved in the project, and they pointed
+out things we hadn’t even considered, allowing us to even explore new ideas we
+might have missed otherwise.
+
+#### Leadership Skills
+
+I developed my leadership skills by learning how to delegate tasks effectively
+and keep the team on track throughout the project. I also learned to take
+initiative when others were unsure, helping move the project forward when
+decisions needed to be made.
+
+#### Reflecting and Improving
+
+Two years after we completed this project, I revisited it individually and
+aimed to make further improvements to the design. It was a great opportunity to
+reflect on how much my skills have grown since creating my first project.
+
+#### Future User Testing
+
+For the future, more user testing can help to better understand how young
+people use the app and what works best for them. Their feedback can shape
+future iterations and highlight areas for improvement. Testing with a wider
+range of users can also bring in new perspectives that can improve the app.
+
+</CaseStudySection>

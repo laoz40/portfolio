@@ -1,0 +1,148 @@
+---
+import type { ImageMetadata } from "astro";
+import DefaultLayout from "./DefaultLayout.astro";
+import Sidebar from "../components/projects/Sidebar.svelte";
+
+interface Props {
+	title: string;
+	description: string;
+	pathname: string;
+	ogImage?: ImageMetadata;
+	ogImageAlt?: string;
+	headingSelector?: string;
+}
+
+const { title, description, pathname, ogImage, ogImageAlt, headingSelector = "h2" } = Astro.props;
+---
+
+<DefaultLayout
+	title={title}
+	description={description}
+	pathname={pathname}
+	ogType="article"
+	ogImage={ogImage}
+	ogImageAlt={ogImageAlt}>
+	<div
+		class="project-shell mx-auto mt-4 grid w-full grid-cols-[13rem_minmax(0,1fr)] items-start gap-10 max-[1142px]:grid-cols-1">
+		<Sidebar
+			client:load
+			headingSelector={headingSelector}
+		/>
+		<article
+			class="project-content flex w-full flex-col gap-12 pl-4 max-sm:px-0"
+			data-scrollspy-root>
+			<slot />
+		</article>
+	</div>
+</DefaultLayout>
+
+<style>
+	.project-content {
+		--text-measure: 66ch;
+		--section-copy-max-width: 44rem;
+		--section-media-max-width: 28rem;
+		--section-stack-max-width: 44rem;
+		margin-inline: 0;
+	}
+
+	@media (min-width: 1450.02px) {
+		.project-content {
+			--section-media-visual-max-width: 36rem;
+		}
+	}
+
+	.project-content :global(h2) {
+		scroll-margin-top: calc(var(--nav-offset) + 1rem);
+	}
+
+	.project-content :global(h1) {
+		font-family: var(--font-handwriting);
+		font-size: var(--type-hand-size-display-lg);
+		font-weight: 700;
+		line-height: 0.95;
+		margin: 0 0 1rem 0;
+		white-space: nowrap;
+	}
+
+	.project-content :global(h2) {
+		font-family: var(--font-handwriting);
+		font-size: var(--type-hand-size-title-sm);
+		font-weight: 400;
+		color: var(--color-text-body);
+		letter-spacing: 0.01em;
+		line-height: 1;
+		margin: 2rem 0 1rem 0;
+	}
+
+	.project-content :global(h3) {
+		font-family: var(--font-handwriting);
+		font-size: var(--type-hand-size-display-sm);
+		font-weight: 700;
+		line-height: 0.95;
+		text-wrap: balance;
+		margin-bottom: 1rem;
+	}
+
+	.project-content :global(h4) {
+		font-family: var(--font-sans);
+		font-size: var(--type-sans-size-body);
+		font-weight: var(--type-sans-weight-emphasis);
+		color: var(--color-text-body);
+		margin: 2rem 0 0.5rem 0;
+		letter-spacing: 0.01em;
+		line-height: var(--type-sans-leading-tight);
+	}
+
+	.project-content :global(p) {
+		font-family: var(--font-sans);
+		font-size: var(--type-sans-size-body);
+		color: var(--color-text-body);
+		margin: 0 0 1rem 0;
+		line-height: var(--type-sans-leading-reading);
+		max-width: var(--text-measure);
+		text-wrap: pretty;
+	}
+
+	.project-content :global(li) {
+		font-family: var(--font-sans);
+		font-size: var(--type-sans-size-body);
+		color: var(--color-text-body);
+		margin: 0 0 0.5rem 0;
+		line-height: var(--type-sans-leading-relaxed);
+		max-width: var(--text-measure);
+		text-wrap: pretty;
+	}
+
+	.project-content :global(strong),
+	.project-content :global(b) {
+		font-family: var(--font-sans);
+		font-weight: var(--type-sans-weight-emphasis);
+		color: var(--color-text-body);
+	}
+
+	.project-content :global(ul),
+	.project-content :global(ol) {
+		padding-left: 1.25rem;
+		margin: 0 0 1rem 0;
+	}
+
+	.project-content :global(ul) {
+		list-style-type: disc;
+	}
+
+	.project-content :global(ol) {
+		list-style-type: decimal;
+	}
+
+	@media (max-width: 640px) {
+		.project-content :global(h1) {
+			font-size: var(--type-hand-size-display-md);
+			margin-bottom: 0.5rem;
+			white-space: normal;
+		}
+
+		.project-content :global(h3) {
+			font-size: var(--type-hand-size-display-sm);
+		}
+	}
+</style>

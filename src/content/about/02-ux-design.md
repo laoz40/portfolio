@@ -1,11 +1,8 @@
 ---
 title: UX Design
-section:
-  media:
-    type: image
-    variant: taped
-    image: ../../assets/about/uxdesign.jpg
-    alt: Me and my teammate (Chandrahas) showing off our project (Sprout)
+image: ../../assets/about/uxdesign.jpg
+imageAlt: Me and my teammate (Chandrahas) showing off our project (Sprout)
+imageVariant: taped
 ---
 
 I studied UX design at The University of Sydney (Bachelor of Design Computing).
