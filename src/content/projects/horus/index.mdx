@@ -1,0 +1,145 @@
+---
+title: Horus
+subtitle: Full Stack Web App
+description: I made an app to track my gym workouts. I use it almost every day to monitor my progress and apply progressive overload (so I can get massive).
+seoTitle: Horus Workout Tracker Case Study | Leo Zhou
+seoDescription: Read the Horus case study by Leo Zhou, covering the design and development of a full stack workout tracker web app built with React, Next.js, and Convex.
+coverImage: ./cover.webp
+coverAlt: Horus Cover Image
+order: 1
+---
+
+import CaseStudySection from "../../../components/projects/CaseStudySection.astro";
+import ProjectBadges from "../../../components/projects/ProjectBadges.astro";
+import ProjectLinks from "../../../components/projects/ProjectLinks.astro";
+import TapedImage from "../../../components/projects/media/TapedImage.astro";
+
+import coverImg from "./cover.webp";
+import lightImg from "./light.webp";
+import historyImg from "./history.webp";
+
+<CaseStudySection variant="featured">
+
+# Horus
+
+<ProjectLinks
+	ariaLabel="Horus project links"
+	links={[
+		{
+			label: "Web App Link",
+			href: "https://horus.leozhou.cc",
+			fill: "var(--color-home-button-sky)",
+		},
+		{
+			label: "GitHub",
+			href: "https://github.com/laoz40/Horus",
+			fill: "var(--color-home-button-yellow)",
+		},
+	]}
+/>
+
+<TapedImage
+	slot="media"
+	src={coverImg}
+	alt="Horus workout tracker interface preview"
+/>
+
+</CaseStudySection>
+
+<CaseStudySection>
+
+## Project Overview
+
+### What is Horus?
+
+I built a web app to track my gym workouts. I decided to create my own because
+I didn't enjoy the existing apps and my previous method of tracking
+workouts (excel sheet) was extremely inefficient and didn't scale well.
+
+I also made this for fun. This was a fun learning project, meaning I wrote
+the code and designed the UI myself. I used AI as a teacher rather than some
+code generator. For me, it was important to develop my own knowledge and
+understand how to actually build an app.
+
+</CaseStudySection>
+
+<CaseStudySection variant="media">
+
+## App Features
+
+### What does this app do?
+
+#### Features
+
+- Create, view, edit, and delete workouts
+- Track exercises, sets, and workout history
+- Save workouts to a database
+- Secure login with protection against repeated login attempts
+- Private workout data for each user
+- Automatically calculate total workout volume and personal records
+
+#### UX/UI
+
+- Clear notifications when actions succeed or fail
+- Mobile-first layouts that work across screen sizes
+- Three themes to choose from
+- Loading indicators and helpful messages when there's no data
+
+#### Architecture & Implementation
+
+- Reduce unnecessary requests to keep the app responsive
+- Reusable UI components for easier maintenance
+- Shared types between the frontend and backend
+- Handle invalid inputs, failed requests, and database errors
+- Organise workout data to track progress over time
+- Consistent exercise names for accurate personal records
+
+<TapedImage
+	slot="media"
+	src={lightImg}
+	alt="Workout form screen mockup"
+/>
+
+</CaseStudySection>
+
+<CaseStudySection variant="media">
+
+## Technologies Used
+
+### How I built this app
+
+#### Tech Stack
+
+<ProjectBadges
+	items={[
+		"Next.js 16",
+		"React 19",
+		"Typescript",
+		"oRPC",
+		"PostgreSQL",
+		"Drizzle",
+		"Redis",
+		"Better Auth",
+		"Tanstack Query",
+		"Zod",
+		"Tailwindcss",
+		"shadcn/ui",
+	]}
+/>
+
+#### Why Next.js?
+
+I used Next.js simply because I wanted to learn it. I wanted to learn how to
+build a full-stack app and focus on new things like authentication or
+working with a database, while using familiar tools like React and TypeScript
+as a foundation. I also chose a web app because its faster and easier to
+prototype and get running compared to using something like Swift or Kotlin.
+In the future, I plan to build a native mobile version of this app.
+
+<TapedImage
+	slot="media"
+	src={historyImg}
+	alt="Workout history screen mockup"
+/>
+
+</CaseStudySection>

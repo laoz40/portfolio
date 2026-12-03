@@ -1,0 +1,51 @@
+---
+import ImperfectButton from "../home/ImperfectButton.astro";
+
+interface ProjectLink {
+	href: string;
+	label: string;
+	fill: string;
+	target?: string;
+	rel?: string;
+}
+
+interface Props {
+	links: ProjectLink[];
+	ariaLabel?: string;
+}
+
+const { links, ariaLabel = "Project links" } = Astro.props;
+
+function isExternalHref(href: string): boolean {
+	return /^https?:\/\//.test(href);
+}
+---
+
+{
+	links.length > 0 ? (
+		<div class="mt-5 flex justify-start max-sm:mt-2">
+			<nav
+				class="max-xs:grid-cols-1 max-xs:gap-2 grid w-full max-w-84 grid-cols-2 items-stretch gap-0"
+				aria-label={ariaLabel}>
+				{links.map((link, index) => (
+					<div
+						class:list={[
+							"min-w-0",
+							index === 0
+								? "project-link-buttons__item--1 max-xs:rotate-0 rotate-(--tilt-link-1) motion-reduce:rotate-0"
+								: "project-link-buttons__item--2 max-xs:translate-y-0 max-xs:rotate-0 translate-y-0.5 rotate-(--tilt-link-2) motion-reduce:translate-y-0 motion-reduce:rotate-0",
+						]}>
+						<ImperfectButton
+							href={link.href}
+							class="imperfect-button--link-grid"
+							target={link.target ?? (isExternalHref(link.href) ? "_blank" : undefined)}
+							rel={link.rel ?? (isExternalHref(link.href) ? "noopener noreferrer" : undefined)}
+							fill={link.fill}>
+							{link.label}
+						</ImperfectButton>
+					</div>
+				))}
+			</nav>
+		</div>
+	) : null
+}

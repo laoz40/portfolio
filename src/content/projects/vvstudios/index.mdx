@@ -1,0 +1,202 @@
+---
+title: VV Studios
+subtitle: Custom Booking System
+description: I completely rebuilt the company website. Also created a custom booking system, and an internal dashboard to allow admins and editors to track bookings and manage deliverables.
+seoTitle: VV Studios booking system | Leo Zhou
+seoDescription: I built a booking website for a Sydney podcast studio, with Stripe payments, self-service scheduling, and a staff dashboard.
+coverImage: ./cover.webp
+coverAlt: VV Studios website cover image
+order: 2
+featured: true
+---
+
+import CaseStudySection from "../../../components/projects/CaseStudySection.astro";
+import ProjectBadges from "../../../components/projects/ProjectBadges.astro";
+import ProjectLinks from "../../../components/projects/ProjectLinks.astro";
+import ProjectCarousel from "../../../components/projects/media/ProjectCarousel.astro";
+import TapedImage from "../../../components/projects/media/TapedImage.astro";
+
+import coverImg from "./cover.webp";
+import bookingImg from "./booking.webp";
+import calendarImg from "./carousel/2-google-calendar-sync.png";
+import stripeImg from "./carousel/3-stripe.png";
+import dashboardImg from "./carousel/4-dashboard.png";
+import invoiceEmailImg from "./carousel/5-invoice-email.png";
+import packageScheduleImg from "./carousel/6-package-schedule.png";
+import rescheduleImg from "./carousel/7-reschedule.png";
+import oldImg from "./old.webp";
+import galleryImg from "./gallery.webp";
+
+<CaseStudySection variant="featured">
+
+# VV Studios Booking System
+
+<ProjectLinks
+	ariaLabel="VV Studios website project links"
+	links={[
+		{
+			label: "Website Link",
+			href: "https://vertigovisuals.com.au",
+			fill: "var(--color-home-button-sky)",
+		},
+		{
+			label: "GitHub",
+			href: "https://github.com/laoz40/vvstudios",
+			fill: "var(--color-home-button-yellow)",
+		},
+	]}
+/>
+
+<TapedImage
+	slot="media"
+	src={coverImg}
+	alt="VV Studios website preview"
+/>
+
+</CaseStudySection>
+
+<CaseStudySection>
+
+## Project Overview
+
+### Why was the website rebuilt?
+
+The old site was a web builder that relied on a Google Form and a separate payment page. It was so horrible.
+So I built a new website and custom booking system so customers can choose a session and pay in one place.
+
+#### Tech Stack
+
+<ProjectBadges
+	items={[
+		"TanStack Start",
+		"React",
+		"TypeScript",
+		"Convex",
+		"Stripe",
+		"Resend",
+		"Clerk",
+		"Google Calendar API",
+		"Google Drive API",
+		"Tailwind",
+		"Motion",
+	]}
+/>
+
+</CaseStudySection>
+
+<CaseStudySection variant="carousel" mediaOnly>
+
+<ProjectCarousel
+	slot="media"
+	imageFit="contain"
+	aspectRatio="16:9"
+	background="black"
+	items={[
+		{
+			image: bookingImg,
+			alt: "VV Studios booking form with session duration and recording space options",
+			title: "New Booking Form",
+			description: "Customers choose their session length, recording space, and add-ons.",
+		},
+		{
+			image: calendarImg,
+			alt: "VV Studios booking calendar with a selected date and available session times",
+			title: "Calendar Availability Sync",
+			description: "Available times reflect the studio's Google Calendar.",
+		},
+		{
+			image: stripeImg,
+			alt: "Stripe checkout for a VV Studios booking deposit",
+			title: "Stripe Checkout for Booking Deposits",
+			description: "Customers pay through Stripe without leaving the booking flow.",
+		},
+		{
+			image: dashboardImg,
+			alt: "VV Studios internal admin dashboard showing bookings",
+			title: "Internal Admin Dashboard",
+			description: "Staff manage bookings, contact clients, and send edited footage.",
+		},
+		{
+			image: invoiceEmailImg,
+			alt: "VV Studios customer receipt email with booking details and a rescheduling link",
+			title: "Automated Email and Invoice Creation",
+			description:
+				"Customers receive a branded email with their receipt and a private rescheduling link.",
+		},
+		{
+			image: packageScheduleImg,
+			alt: "VV Studios package scheduling page showing one booked session and three sessions to schedule",
+			title: "Package Bookings and Multi-Session Scheduling",
+			description: "Customers book a package, then choose dates for each session.",
+		},
+		{
+			image: rescheduleImg,
+			alt: "VV Studios rescheduling page with existing booking details and a new date and time selected",
+			title: "Convenient Rescheduling System",
+			description: "Customers change their session time through a private email link.",
+		},
+	]}
+/>
+
+</CaseStudySection>
+
+<CaseStudySection variant="media">
+
+## Previous Website
+
+### What problems did the website have?
+
+The biggest issue was that the payment page redirected customers to a separate page, so they had to switch pages to complete their booking.
+
+It also meant the business had to rely on a separate service for scheduling and payments, which would have cost around $960 a year. Because the booking form and payment were on different pages, it was difficult to keep the customer data together. Customers had to complete two separate steps in two different places just to make a booking.
+
+There was also no way to automate emails or invoices, so the owner was spending a lot of time creating and sending them manually.
+
+I was able to connect the booking and payment into one place, automate the emails and invoicing, and have everything tracked automatically in an internal dashboard instead of a spreadsheet. This made the whole process easier to manage and significantly reduced the amount of manual work required.
+
+<TapedImage
+	slot="media"
+	src={oldImg}
+	alt="Old VV Studios website"
+	caption="The previous web builder site"
+/>
+
+</CaseStudySection>
+
+<CaseStudySection variant="media">
+
+## Key Improvements
+
+### What improvements did I make?
+
+#### Automated a bunch of stuff
+
+- Custom booking form that accepts payments
+- Automated invoice generation and emailing
+- Automated calendar event creation in Google Calendar
+- Automated Google Drive folder setup for customers and editors upon booking
+- Implemented internal admin dashboard for managing bookings
+  - Allows admins to easily manage all bookings
+  - Track payments and create invoices
+  - Fast workflow for sending edited footage and other deliverables
+
+#### Made it look pretty and easy to use
+
+- Redesigned UI with a modern look that matches the company’s brand identity.
+- Added a dedicated landing page with a clear CTA to guide users toward the booking process.
+- Tested and iterated on the UX to ensure it was easy to navigate.
+
+#### Made it accessible and fast
+
+- SEO optimisations to improve website visibility and search engine rankings.
+- Responsive layouts so the website works well across all devices.
+- Improved website performance to deliver faster load times and a responsive experience.
+- Implemented accessibility features to ensure the website is accessible to all users.
+
+<TapedImage
+	slot="media"
+	src={galleryImg}
+	alt="VV Studios gallery page featuring studio photography and video work"
+/>
+
+</CaseStudySection>

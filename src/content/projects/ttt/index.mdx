@@ -1,0 +1,70 @@
+---
+title: TTT
+subtitle: Table tennis tracker
+description: I made this app to keep score when my friends and I play table tennis. It saves our matches so we can compare results.
+seoTitle: TTT Table Tennis Tracker | Leo Zhou
+seoDescription: Leo Zhou built TTT to keep score during table tennis games with friends. It tracks turns to serve and saves match results in the browser.
+coverImage: ./cover.webp
+coverAlt: TTT mobile scoreboard and saved match details
+order: 5
+---
+
+import CaseStudySection from "../../../components/projects/CaseStudySection.astro";
+import InlineGallery from "../../../components/projects/inline/InlineGallery.astro";
+import ProjectLinks from "../../../components/projects/ProjectLinks.astro";
+import TapedImage from "../../../components/projects/media/TapedImage.astro";
+
+import coverImg from "./cover.webp";
+import scoreboardImg from "./scoreboard.webp";
+import matchDetailsImg from "./match-details.webp";
+
+<CaseStudySection variant="featured">
+
+# TTT
+
+<ProjectLinks
+	ariaLabel="TTT project links"
+	links={[
+		{
+			label: "GitHub",
+			href: "https://github.com/laoz40/ttt",
+			fill: "var(--color-home-button-yellow)",
+		},
+	]}
+/>
+
+<TapedImage
+	slot="media"
+	src={coverImg}
+	alt="TTT mobile scoreboard and saved match details"
+/>
+
+</CaseStudySection>
+
+<CaseStudySection>
+
+## Project Overview
+
+### Table Tennis Tracker
+
+I built TTT to keep score when my friends and I play table tennis. It shows
+whose turn it is to serve and saves match results in the browser. We can check
+past scores and see who has won the most games. I used SvelteKit, TypeScript,
+and Tailwind CSS.
+
+<InlineGallery
+	items={[
+		{
+			image: scoreboardImg,
+			alt: "TTT mobile scoreboard with Leo leading Sam 8 to 6, a serve indicator, and saved match results",
+			caption: "The scoreboard keeps track of the score and whose turn it is to serve.",
+		},
+		{
+			image: matchDetailsImg,
+			alt: "TTT saved match details with an 11 to 8 result and a timeline of who won each point",
+			caption: "Each saved match has the final score and a record of who won each point.",
+		},
+	]}
+/>
+
+</CaseStudySection>

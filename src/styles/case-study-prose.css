@@ -1,4 +1,24 @@
 @layer components {
+	.case-study-section:nth-of-type(odd) {
+		--section-media-tilt: -0.4deg;
+	}
+
+	.case-study-section:nth-of-type(even) {
+		--section-media-tilt: 0.4deg;
+	}
+
+	.case-study-section[data-variant="featured"] > .case-study-media {
+		grid-column: 1 / -1;
+		width: 100%;
+		max-width: none;
+		justify-self: center;
+	}
+
+	.case-study-section[data-variant="carousel"] > .case-study-media {
+		position: static;
+		grid-column: 1 / -1;
+	}
+
 	.case-study-prose h1 {
 		font-family: var(--font-handwriting);
 		font-size: var(--type-hand-size-display-lg);
@@ -44,7 +64,7 @@
 		color: var(--color-text-body);
 		margin: 0 0 1rem 0;
 		line-height: var(--type-sans-leading-reading);
-		max-width: var(--text-measure);
+		max-width: var(--container-text-measure);
 		text-wrap: pretty;
 	}
 
@@ -54,7 +74,7 @@
 		color: var(--color-text-body);
 		margin: 0 0 0.5rem 0;
 		line-height: var(--type-sans-leading-relaxed);
-		max-width: var(--text-measure);
+		max-width: var(--container-text-measure);
 		text-wrap: pretty;
 	}
 
@@ -125,6 +145,26 @@
 	}
 
 	@media (max-width: 640px) {
+		.case-study-section:nth-of-type(odd) {
+			--section-media-tilt: -0.4deg;
+		}
+
+		.case-study-section:nth-of-type(even) {
+			--section-media-tilt: 0.4deg;
+		}
+
+		.case-study-section[data-variant="featured"] > .case-study-media {
+			grid-column: 1 / -1;
+			width: 100%;
+			max-width: none;
+			justify-self: center;
+		}
+
+		.case-study-section[data-variant="carousel"] > .case-study-media {
+			position: static;
+			grid-column: 1 / -1;
+		}
+
 		.case-study-prose h1 {
 			font-size: var(--type-hand-size-display-md);
 			margin-bottom: 0.5rem;

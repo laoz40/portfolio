@@ -1,0 +1,36 @@
+---
+interface Props {
+	variant?: "contentOnly" | "media" | "featured" | "carousel";
+	mediaOnly?: boolean;
+	handwritingList?: boolean;
+	class?: string;
+}
+
+const {
+	variant = "contentOnly",
+	mediaOnly = false,
+	handwritingList = false,
+	class: className,
+} = Astro.props;
+
+const isCarousel = variant === "carousel";
+---
+
+<section
+	class:list={[
+		"case-study-section case-study-section-grid max-w-section-full max-case-study:w-full max-case-study:max-w-section-stack max-case-study:grid-cols-1 max-case-study:gap-4 mx-auto grid w-full min-w-0 items-start justify-center gap-x-12 gap-y-8",
+		`section--${variant}`,
+		handwritingList && "section-handwriting-list",
+		className,
+	]}
+	data-variant={variant}>
+	<div
+		class:list={[
+			"case-study-prose max-w-section-copy max-case-study:w-full max-case-study:justify-self-stretch w-full min-w-0",
+			isCarousel ? "col-start-1 justify-self-start" : "justify-self-center",
+			mediaOnly ? "hidden" : undefined,
+		]}>
+		<slot />
+	</div>
+	<slot name="media" />
+</section>

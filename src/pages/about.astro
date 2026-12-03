@@ -3,30 +3,26 @@ import { getCollection, render } from "astro:content";
 import AboutSectionMedia from "../components/about/AboutSectionMedia.astro";
 import ImperfectButton from "../components/home/ImperfectButton.astro";
 import DefaultLayout from "../layouts/DefaultLayout.astro";
-import type { ContentFrontmatter } from "../components/projects/caseStudySections";
-
-type AboutImageMedia = Extract<
-	NonNullable<ContentFrontmatter["section"]>["media"],
-	{ type: "image" }
->;
 
 const aboutEntries = (await getCollection("about")).sort((a, b) => a.id.localeCompare(b.id));
 
 const aboutSections = await Promise.all(
 	aboutEntries.map(async (entry) => {
 		const { Content } = await render(entry);
-		const data = entry.data as ContentFrontmatter;
-		const media = data.section?.media;
-
-		if (media && media.type !== "image") {
-			throw new Error(`About entry ${entry.id} uses unsupported media type: ${media.type}`);
-		}
+		const media = entry.data.image
+			? {
+					image: entry.data.image,
+					alt: entry.data.imageAlt ?? "",
+					caption: entry.data.imageCaption,
+					variant: entry.data.imageVariant,
+				}
+			: undefined;
 
 		return {
 			id: entry.id,
-			title: data.title ?? entry.id,
+			title: entry.data.title,
 			Content,
-			media: media as AboutImageMedia | undefined,
+			media,
 		};
 	}),
 );

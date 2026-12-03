@@ -1,0 +1,55 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+interface GalleryItem {
+	image: ImageMetadata;
+	alt: string;
+	caption?: string;
+}
+
+interface Props {
+	items: GalleryItem[];
+}
+
+const { items } = Astro.props;
+
+const inlineGalleryTilts = [
+	{ tilt: "-0.2deg", shift: "-1px" },
+	{ tilt: "-0.3deg", shift: "1px" },
+	{ tilt: "0.2deg", shift: "-1px" },
+	{ tilt: "-0.2deg", shift: "1px" },
+] as const;
+---
+
+<div class="inline-gallery-grid mb-6 grid justify-start gap-x-4 gap-y-5 max-sm:grid-cols-1">
+	{
+		items.map((item, itemIndex) => {
+			const { tilt, shift } = inlineGalleryTilts[itemIndex % inlineGalleryTilts.length];
+			return (
+				<div
+					class="taped-frame pt-tape-half max-case-study:max-w-md relative w-full max-w-84 min-w-0 justify-self-start"
+					style={{ "--tape-angle": `calc(${tilt} + 1.2deg)` }}>
+					<figure
+						class="paper-frame max-case-study:max-w-none relative m-0 flex min-h-36 w-full translate-y-(--gallery-shift) rotate-(--gallery-tilt) flex-col overflow-hidden"
+						style={{ "--gallery-tilt": tilt, "--gallery-shift": shift }}>
+						<Image
+							class="block size-full flex-1 object-cover"
+							src={item.image}
+							alt={item.alt}
+							width={item.image.width}
+							height={item.image.height}
+							loading="lazy"
+							decoding="async"
+						/>
+						{item.caption ? (
+							<figcaption class="font-body bg-paper m-0 px-3.5 py-3 text-sm leading-snug">
+								{item.caption}
+							</figcaption>
+						) : null}
+					</figure>
+				</div>
+			);
+		})
+	}
+</div>

@@ -1,11 +1,8 @@
 ---
 title: I use Arch btw
-section:
-  media:
-    type: image
-    variant: taped
-    image: ../../assets/about/arch.webp
-    alt: My Arch Linux setup
+image: ../../assets/about/arch.webp
+imageAlt: My Arch Linux setup
+imageVariant: taped
 ---
 
 I installed Linux at the end of 2025. I have since installed it on every

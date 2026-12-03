@@ -1,0 +1,13 @@
+---
+interface Props {
+	items: string[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul
+	class="project-badges"
+	role="list">
+	{items.map((item) => <li>{item}</li>)}
+</ul>

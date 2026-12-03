@@ -1,28 +1,21 @@
 ---
-import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
 import DefaultLayout from "../layouts/DefaultLayout.astro";
 import HeroSketchCluster from "../components/home/HeroSketchCluster.astro";
 import HeroLogoCluster from "../components/home/HeroLogoCluster.astro";
 import ImperfectButton from "../components/home/ImperfectButton.astro";
 import HighlightText from "../components/ui/HighlightText.astro";
 import ProjectCardFrame from "../components/projects/ProjectCardFrame.astro";
-import { getEntry } from "astro:content";
 
-type ProjectFrontmatter = {
-	title: string;
-	project: string;
-	description: string;
-	coverImage?: ImageMetadata;
-};
+const allProjects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const featuredEntry = allProjects.find((entry) => entry.data.featured) ?? allProjects[0];
 
-const vvstudiosEntry = await getEntry("vvstudios", "00-intro");
-
-if (!vvstudiosEntry) {
-	throw new Error("Missing intro entry for: vvstudios");
+if (!featuredEntry) {
+	throw new Error("No projects found in the projects collection.");
 }
 
-const vvstudios = vvstudiosEntry.data as ProjectFrontmatter;
+const featuredProject = featuredEntry.data;
 const heroTitle = "Welcome to Leo's Website!";
 const heroTitleLines = ["Welcome to", "Leo's Website!"];
 ---
@@ -98,24 +91,20 @@ const heroTitleLines = ["Welcome to", "Leo's Website!"];
 		class="flex min-h-svh flex-col items-center gap-8 pt-6 max-sm:pt-4">
 		<a
 			class="project-card group featured-project-card-reveal text-body flex w-full max-w-[70rem] no-underline"
-			href="/projects/vvstudios"
-			aria-label={`Open ${vvstudios.title} project page`}>
+			href={`/projects/${featuredEntry.id}`}
+			aria-label={`Open ${featuredProject.title} project page`}>
 			<ProjectCardFrame variant="featured">
 				<div
 					class="preview bg-media aspect-video min-h-69 w-full overflow-hidden max-sm:min-h-auto"
 					aria-hidden="true">
-					{
-						vvstudios.coverImage ? (
-							<Image
-								class="preview-image block h-full w-full object-cover"
-								src={vvstudios.coverImage}
-								alt=""
-								loading="eager"
-								fetchpriority="high"
-								decoding="async"
-							/>
-						) : null
-					}
+					<Image
+						class="preview-image block h-full w-full object-cover"
+						src={featuredProject.coverImage}
+						alt=""
+						loading="eager"
+						fetchpriority="high"
+						decoding="async"
+					/>
 				</div>
 				<div class="project-meta px-0 pt-4 pb-[0.1rem]">
 					<div class="flex flex-col gap-[0.7rem]">
@@ -124,15 +113,15 @@ const heroTitleLines = ["Welcome to", "Leo's Website!"];
 								tag="h4"
 								variant="yellow"
 								class="project-title-highlight font-hand text-hand-title-md text-handwriting m-0 leading-[0.5] font-bold [--highlight-bottom:-0.1em] [--highlight-color:var(--color-highlight-yellow-strong)] [--highlight-left:-0.04em] [--highlight-right:-0.03em] [--highlight-top:-0.1em]">
-								{vvstudios.title}
+								{featuredProject.title}
 							</HighlightText>
 							<span
 								class="project-subtitle font-hand text-muted text-[length:var(--type-hand-size-label)] font-bold tracking-[0.02em]">
-								{vvstudios.project}
+								{featuredProject.subtitle}
 							</span>
 						</div>
 						<p class="font-body text-muted m-0 text-base leading-[1.45] max-sm:text-[0.95rem]">
-							{vvstudios.description}
+							{featuredProject.description}
 						</p>
 					</div>
 				</div>

@@ -1,0 +1,25 @@
+---
+interface Props {
+	videoId: string;
+	title?: string;
+}
+
+const { videoId, title = "YouTube video" } = Astro.props;
+const embedUrl = `https://www.youtube.com/embed/${videoId}`;
+---
+
+<div
+	class="case-study-media taped-frame pt-tape-half max-case-study:min-h-56 w-full min-w-0 self-center max-sm:min-h-36"
+	style="--tape-angle: calc(var(--section-media-tilt, 0deg) + 1.2deg);">
+	<div class="paper-frame relative aspect-video w-full min-w-0 overflow-hidden">
+		<iframe
+			class="block size-full border-0"
+			src={embedUrl}
+			title={title}
+			loading="lazy"
+			allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+			referrerpolicy="strict-origin-when-cross-origin"
+			allowfullscreen
+		></iframe>
+	</div>
+</div>
