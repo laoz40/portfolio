@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import "../../styles/case-study-prose.css";
 import type { CaseStudySection } from "./caseStudySections";
 import InlineGallery from "./inline/InlineGallery.svelte";
 import InlineImage from "./inline/InlineImage.svelte";
@@ -14,23 +15,33 @@ const { sections, headingSelector = "h2" } = Astro.props as {
 	sections: CaseStudySection[];
 	headingSelector?: string;
 };
+
+const inlineGalleryTilts = [
+	{ tilt: "-0.2deg", shift: "-1px" },
+	{ tilt: "-0.3deg", shift: "1px" },
+	{ tilt: "0.2deg", shift: "-1px" },
+	{ tilt: "-0.2deg", shift: "1px" },
+] as const;
 ---
 
 <div
-	class="project-shell mx-auto mt-4 grid w-full grid-cols-[13rem_minmax(0,1fr)] items-start gap-10 max-[1142px]:grid-cols-1">
+	class="mx-auto mt-4 grid w-full grid-cols-[13rem_minmax(0,1fr)] items-start gap-10 max-[1142px]:grid-cols-1">
 	<Sidebar
 		client:load
 		headingSelector={headingSelector}
 	/>
 	<article
-		class="project-content flex w-full flex-col gap-12 pl-4 max-sm:px-0"
+		class="project-content mx-0 flex w-full flex-col gap-12 pl-4 [--section-copy-max-width:44rem] [--section-media-max-width:28rem] [--section-stack-max-width:44rem] [--text-measure:66ch] max-sm:px-0"
 		data-scrollspy-root>
 		{
-			sections.map((section) => {
+			sections.map((section, sectionIndex) => {
 				const SectionComponent = section.Component;
 				const {
 					variant,
 					sectionClass,
+					isFeatured,
+					isCarousel,
+					isMediaOnly,
 					sectionProps,
 					sectionLinks,
 					linksAriaLabel,
@@ -45,41 +56,57 @@ const { sections, headingSelector = "h2" } = Astro.props as {
 					videoMedia,
 				} = getSectionRenderState(section);
 
+				const mediaTilt = sectionIndex % 2 === 0 ? "-0.4deg" : "0.4deg";
+
 				return (
 					<section
 						class:list={[
-							"section max-case-study:grid-cols-1 max-case-study:gap-4 mx-auto grid min-w-0 grid-cols-[minmax(0,var(--section-copy-max-width))_minmax(18rem,var(--section-media-column-width,var(--section-media-max-width)))] items-start justify-center gap-x-12 gap-y-8",
+							"max-case-study:w-full max-case-study:max-w-(--section-stack-max-width) max-case-study:grid-cols-1 max-case-study:gap-4 mx-auto grid w-full max-w-[calc(var(--section-copy-max-width)+var(--section-media-max-width)+3rem)] min-w-0 grid-cols-[minmax(0,var(--section-copy-max-width))_minmax(18rem,var(--section-media-max-width))] items-start justify-center gap-x-12 gap-y-8",
 							`section--${variant}`,
 							sectionClass,
-						]}>
-						<div class="section-copy min-w-0">
+						]}
+						style={`--section-media-tilt: ${mediaTilt};`}>
+						<div
+							class:list={[
+								"case-study-prose max-case-study:w-full max-case-study:justify-self-stretch w-full max-w-(--section-copy-max-width) min-w-0",
+								isCarousel ? "col-start-1 justify-self-start" : "justify-self-center",
+								isMediaOnly ? "hidden" : undefined,
+							]}>
 							<SectionComponent {...sectionProps} />
 							{inlineGalleries.map((gallery) => (
 								<InlineGallery
 									client:load
 									galleryId={gallery.id}>
 									<template>
-										<div class="inline-gallery grid grid-cols-[repeat(2,minmax(0,max-content))] justify-start gap-x-4 gap-y-[1.35rem] max-sm:grid-cols-1">
-											{gallery.items.map((item) => (
-												<div class="inline-gallery__frame taped-frame max-case-study:max-w-[min(100%,28rem)] relative w-full max-w-84 min-w-0 justify-self-start pt-[calc(var(--size-project-tape-height)*0.5)]">
-													<figure class="inline-gallery__tile paper-frame">
-														<Image
-															class="inline-gallery__image"
-															src={item.image}
-															alt={item.alt}
-															width={item.image.width}
-															height={item.image.height}
-															loading="lazy"
-															decoding="async"
-														/>
-														{item.caption ? (
-															<figcaption class="inline-gallery__caption">
-																{item.caption}
-															</figcaption>
-														) : null}
-													</figure>
-												</div>
-											))}
+										<div class="mb-6 grid grid-cols-[repeat(2,minmax(0,max-content))] justify-start gap-x-4 gap-y-5 max-sm:grid-cols-1">
+											{gallery.items.map((item, itemIndex) => {
+												const { tilt, shift } =
+													inlineGalleryTilts[itemIndex % inlineGalleryTilts.length];
+												return (
+													<div
+														class="taped-frame pt-tape-half max-case-study:max-w-md relative w-full max-w-84 min-w-0 justify-self-start"
+														style={`--tape-angle: calc(${tilt} + 1.2deg);`}>
+														<figure
+															class="paper-frame max-case-study:max-w-none relative m-0 flex min-h-36 w-full flex-col overflow-hidden"
+															style={`transform: rotate(${tilt}) translateY(${shift});`}>
+															<Image
+																class="block size-full flex-1 object-cover"
+																src={item.image}
+																alt={item.alt}
+																width={item.image.width}
+																height={item.image.height}
+																loading="lazy"
+																decoding="async"
+															/>
+															{item.caption ? (
+																<figcaption class="font-body bg-paper m-0 px-3.5 py-3 text-sm leading-snug">
+																	{item.caption}
+																</figcaption>
+															) : null}
+														</figure>
+													</div>
+												);
+											})}
 										</div>
 									</template>
 								</InlineGallery>
@@ -90,11 +117,11 @@ const { sections, headingSelector = "h2" } = Astro.props as {
 									imageId={item.id}>
 									<template>
 										<div
-											class="inline-image-frame taped-frame relative mb-6 w-full max-w-[calc(var(--text-measure)*1.4)] pt-[calc(var(--size-project-tape-height)*0.5)]"
-											style={`--inline-image-max-width: ${item.image.width}px; --inline-image-aspect-ratio: ${item.image.width} / ${item.image.height};`}>
-											<div class="inline-image paper-frame">
+											class="taped-frame pt-tape-half relative mb-6 w-full max-w-[calc(var(--text-measure)*1.4)] max-sm:[&::before]:rotate-[1.2deg]"
+											style={`--inline-image-aspect-ratio: ${item.image.width} / ${item.image.height};`}>
+											<div class="paper-frame relative [aspect-ratio:var(--inline-image-aspect-ratio)] -rotate-[0.35deg] overflow-hidden bg-(--color-accent-lime) max-sm:rotate-0">
 												<img
-													class="inline-image__asset"
+													class="block size-full object-cover"
 													src={item.image.src}
 													alt={item.alt}
 													width={item.image.width}
@@ -103,7 +130,11 @@ const { sections, headingSelector = "h2" } = Astro.props as {
 													decoding="async"
 												/>
 											</div>
-											{item.caption ? <p class="inline-image__caption">{item.caption}</p> : null}
+											{item.caption ? (
+												<p class="font-body mt-2.5 mb-0 max-w-(--text-measure) text-sm leading-snug">
+													{item.caption}
+												</p>
+											) : null}
 										</div>
 									</template>
 								</InlineImage>
@@ -118,6 +149,7 @@ const { sections, headingSelector = "h2" } = Astro.props as {
 						{mediaKind === "carousel" ? (
 							<SectionCarouselMedia
 								client:visible
+								class={isCarousel ? "static col-span-full" : undefined}
 								items={carouselItems}
 								imageFit={carouselImageFit}
 								aspectRatio={carouselAspectRatio}
@@ -128,6 +160,7 @@ const { sections, headingSelector = "h2" } = Astro.props as {
 							<SectionVideoMedia
 								videoId={videoMedia.videoId}
 								title={videoMedia.title}
+								featured={isFeatured}
 							/>
 						) : null}
 						{mediaKind === "image" && imageMedia ? (
@@ -135,6 +168,7 @@ const { sections, headingSelector = "h2" } = Astro.props as {
 								image={imageMedia.image}
 								alt={imageMedia.alt}
 								caption={imageMedia.caption}
+								featured={isFeatured}
 							/>
 						) : null}
 					</section>
@@ -143,317 +177,3 @@ const { sections, headingSelector = "h2" } = Astro.props as {
 		}
 	</article>
 </div>
-
-<style>
-	.section:nth-of-type(odd) {
-		--section-media-tilt: -0.4deg;
-	}
-
-	.section:nth-of-type(even) {
-		--section-media-tilt: 0.4deg;
-	}
-
-	.section {
-		width: min(
-			100%,
-			calc(
-				var(--section-copy-max-width) +
-					var(--section-media-column-width, var(--section-media-max-width)) + 3rem
-			)
-		);
-		margin-inline: auto;
-	}
-
-	.section--featured :global(.section-media-frame) {
-		grid-column: 1 / -1;
-		width: 100%;
-		justify-self: center;
-	}
-
-	.section--featured :global(.section-media--embed) {
-		min-height: 0;
-	}
-
-	.section--carousel :global(.section-carousel) {
-		position: static;
-		grid-column: 1 / -1;
-	}
-
-	.section--carousel .section-copy {
-		grid-column: 1;
-		justify-self: start;
-	}
-
-	.section--media-only .section-copy {
-		display: none;
-	}
-
-	.section--carousel :global(.section-carousel-slide) {
-		min-height: 0;
-	}
-
-	.project-content {
-		--text-measure: 66ch;
-		--section-copy-max-width: 44rem;
-		--section-media-max-width: 28rem;
-		--section-stack-max-width: 44rem;
-		margin-inline: 0;
-	}
-
-	@media (min-width: 1450.02px) {
-		.project-content {
-			--section-media-visual-max-width: 36rem;
-		}
-	}
-
-	.section-copy {
-		width: min(100%, var(--section-copy-max-width));
-		justify-self: center;
-	}
-
-	.project-content :global(h2) {
-		scroll-margin-top: calc(var(--nav-offset) + 1rem);
-	}
-
-	.project-content :global(h1) {
-		font-family: var(--font-handwriting);
-		font-size: var(--type-hand-size-display-lg);
-		font-weight: 700;
-		line-height: 0.95;
-		margin: 0 0 1rem 0;
-		white-space: nowrap;
-	}
-
-	.project-content :global(h2) {
-		font-family: var(--font-handwriting);
-		font-size: var(--type-hand-size-title-sm);
-		font-weight: 400;
-		color: var(--color-text-body);
-		letter-spacing: 0.01em;
-		line-height: 1;
-		margin: 2rem 0 1rem 0;
-	}
-
-	.project-content :global(h3) {
-		font-family: var(--font-handwriting);
-		font-size: var(--type-hand-size-display-sm);
-		font-weight: 700;
-		line-height: 0.95;
-		text-wrap: balance;
-		margin-bottom: 1rem;
-	}
-
-	.project-content :global(h4) {
-		font-family: var(--font-sans);
-		font-size: var(--type-sans-size-body);
-		font-weight: var(--type-sans-weight-emphasis);
-		color: var(--color-text-body);
-		margin: 2rem 0 0.5rem 0;
-		letter-spacing: 0.01em;
-		line-height: var(--type-sans-leading-tight);
-	}
-
-	.project-content :global(p) {
-		font-family: var(--font-sans);
-		font-size: var(--type-sans-size-body);
-		color: var(--color-text-body);
-		margin: 0 0 1rem 0;
-		line-height: var(--type-sans-leading-reading);
-		max-width: var(--text-measure);
-		text-wrap: pretty;
-	}
-
-	.project-content :global(li) {
-		font-family: var(--font-sans);
-		font-size: var(--type-sans-size-body);
-		color: var(--color-text-body);
-		margin: 0 0 0.5rem 0;
-		line-height: var(--type-sans-leading-relaxed);
-		max-width: var(--text-measure);
-		text-wrap: pretty;
-	}
-
-	.project-content :global(strong),
-	.project-content :global(b) {
-		font-family: var(--font-sans);
-		font-weight: var(--type-sans-weight-emphasis);
-		color: var(--color-text-body);
-	}
-
-	.project-content :global(ul),
-	.project-content :global(ol) {
-		padding-left: 1.25rem;
-		margin: 0 0 1rem 0;
-	}
-
-	.project-content :global(ul) {
-		list-style-type: disc;
-	}
-
-	.project-content :global(ol) {
-		list-style-type: decimal;
-	}
-
-	.project-content :global(.project-badges) {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-		margin: 0 0 1rem 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.project-content :global(.project-badges li) {
-		margin: 0;
-		max-width: none;
-		display: inline-block;
-		padding: 0.1rem 0.65rem;
-		border: 1px solid var(--color-border-soft);
-		background: var(--color-surface-paper);
-		box-shadow: 1px 2px 3px var(--color-shadow-soft);
-		font-size: var(--type-hand-size-body);
-		font-family: var(--font-handwriting);
-		letter-spacing: 0.02em;
-		color: var(--color-text-handwriting);
-		line-height: 1.2;
-	}
-
-	.project-content :global(.project-badges li:nth-child(3n + 1)) {
-		transform: rotate(-0.9deg) translateY(-0.5px);
-	}
-
-	.project-content :global(.project-badges li:nth-child(3n + 2)) {
-		transform: rotate(0.65deg) translateY(0.35px);
-	}
-
-	.project-content :global(.project-badges li:nth-child(3n + 3)) {
-		transform: rotate(-0.45deg) translateY(0.2px);
-	}
-
-	.project-content :global(.inline-gallery) {
-		margin: 0 0 1.5rem 0;
-	}
-
-	.project-content :global(.inline-gallery__tile) {
-		display: flex;
-		flex-direction: column;
-		position: relative;
-		width: 100%;
-		min-height: 9rem;
-		overflow: hidden;
-		margin: 0;
-		transform: rotate(var(--inline-gallery-tilt, 0deg)) translateY(var(--inline-gallery-shift, 0px));
-	}
-
-	.project-content :global(.inline-gallery__image) {
-		display: block;
-		width: 100%;
-		height: 100%;
-		flex: 1;
-		object-fit: cover;
-	}
-
-	.project-content :global(.inline-gallery__caption) {
-		font-family: var(--font-sans);
-		font-size: 0.9rem;
-		line-height: 1.4;
-		margin: 0;
-		padding: 0.75rem 0.85rem 0.8rem;
-		background: var(--color-surface-paper);
-	}
-
-	.project-content :global(.inline-image) {
-		position: relative;
-		aspect-ratio: var(--inline-image-aspect-ratio);
-		background: var(--color-accent-lime);
-		overflow: hidden;
-		transform: rotate(-0.35deg);
-	}
-
-	.project-content :global(.inline-image__asset) {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
-
-	.project-content :global(.inline-image__caption) {
-		font-family: var(--font-sans);
-		font-size: 0.9rem;
-		line-height: 1.4;
-		margin: 0.6rem 0 0;
-		max-width: var(--text-measure);
-	}
-
-	.project-content :global(.inline-gallery__frame:nth-child(4n + 1)) {
-		--inline-gallery-tilt: -0.2deg;
-		--inline-gallery-shift: -1px;
-		--tape-angle: calc(var(--inline-gallery-tilt) + 1.2deg);
-	}
-
-	.project-content :global(.inline-gallery__frame:nth-child(4n + 2)) {
-		--inline-gallery-tilt: -0.3deg;
-		--inline-gallery-shift: 1px;
-		--tape-angle: calc(var(--inline-gallery-tilt) + 1.2deg);
-	}
-
-	.project-content :global(.inline-gallery__frame:nth-child(4n + 3)) {
-		--inline-gallery-tilt: 0.2deg;
-		--inline-gallery-shift: -1px;
-		--tape-angle: calc(var(--inline-gallery-tilt) + 1.2deg);
-	}
-
-	.project-content :global(.inline-gallery__frame:nth-child(4n + 4)) {
-		--inline-gallery-tilt: -0.2deg;
-		--inline-gallery-shift: 1px;
-		--tape-angle: calc(var(--inline-gallery-tilt) + 1.2deg);
-	}
-
-	.section-handwriting-list :global(li) {
-		font-family: var(--font-handwriting);
-		font-size: var(--type-hand-size-label);
-		color: inherit;
-		text-wrap: balance;
-		line-height: 1.15;
-		margin-top: 1rem;
-	}
-
-	@media (max-width: 1450px) {
-		.section {
-			width: min(100%, var(--section-stack-max-width));
-		}
-
-		.section-copy {
-			width: 100%;
-			justify-self: stretch;
-		}
-
-		.section--carousel .section-copy {
-			justify-self: stretch;
-		}
-
-		.project-content :global(.inline-gallery__tile) {
-			max-width: none;
-		}
-	}
-
-	@media (max-width: 640px) {
-		.project-content :global(h1) {
-			font-size: var(--type-hand-size-display-md);
-			margin-bottom: 0.5rem;
-			white-space: normal;
-		}
-
-		.project-content :global(h3) {
-			font-size: var(--type-hand-size-display-sm);
-		}
-
-		.project-content :global(.inline-image) {
-			transform: none;
-		}
-
-		.project-content :global(.inline-image-frame::before) {
-			transform: translate(-50%, -50%) rotate(1.2deg);
-		}
-	}
-</style>

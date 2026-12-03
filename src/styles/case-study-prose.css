@@ -1,0 +1,138 @@
+@layer components {
+	.case-study-prose h1 {
+		font-family: var(--font-handwriting);
+		font-size: var(--type-hand-size-display-lg);
+		font-weight: 700;
+		line-height: 0.95;
+		margin: 0 0 1rem 0;
+		white-space: nowrap;
+	}
+
+	.case-study-prose h2 {
+		font-family: var(--font-handwriting);
+		font-size: var(--type-hand-size-title-sm);
+		font-weight: 400;
+		color: var(--color-text-body);
+		letter-spacing: 0.01em;
+		line-height: 1;
+		margin: 2rem 0 1rem 0;
+		scroll-margin-top: calc(var(--nav-offset) + 1rem);
+	}
+
+	.case-study-prose h3 {
+		font-family: var(--font-handwriting);
+		font-size: var(--type-hand-size-display-sm);
+		font-weight: 700;
+		line-height: 0.95;
+		text-wrap: balance;
+		margin-bottom: 1rem;
+	}
+
+	.case-study-prose h4 {
+		font-family: var(--font-sans);
+		font-size: var(--type-sans-size-body);
+		font-weight: var(--type-sans-weight-emphasis);
+		color: var(--color-text-body);
+		margin: 2rem 0 0.5rem 0;
+		letter-spacing: 0.01em;
+		line-height: var(--type-sans-leading-tight);
+	}
+
+	.case-study-prose p {
+		font-family: var(--font-sans);
+		font-size: var(--type-sans-size-body);
+		color: var(--color-text-body);
+		margin: 0 0 1rem 0;
+		line-height: var(--type-sans-leading-reading);
+		max-width: var(--text-measure);
+		text-wrap: pretty;
+	}
+
+	.case-study-prose li {
+		font-family: var(--font-sans);
+		font-size: var(--type-sans-size-body);
+		color: var(--color-text-body);
+		margin: 0 0 0.5rem 0;
+		line-height: var(--type-sans-leading-relaxed);
+		max-width: var(--text-measure);
+		text-wrap: pretty;
+	}
+
+	.case-study-prose strong,
+	.case-study-prose b {
+		font-family: var(--font-sans);
+		font-weight: var(--type-sans-weight-emphasis);
+		color: var(--color-text-body);
+	}
+
+	.case-study-prose ul,
+	.case-study-prose ol {
+		padding-left: 1.25rem;
+		margin: 0 0 1rem 0;
+	}
+
+	.case-study-prose ul {
+		list-style-type: disc;
+	}
+
+	.case-study-prose ol {
+		list-style-type: decimal;
+	}
+
+	.case-study-prose .project-badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 0 0 1rem 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.case-study-prose .project-badges li {
+		margin: 0;
+		max-width: none;
+		display: inline-block;
+		padding: 0.1rem 0.65rem;
+		border: 1px solid var(--color-border-soft);
+		background: var(--color-surface-paper);
+		box-shadow: 1px 2px 3px var(--color-shadow-soft);
+		font-size: var(--type-hand-size-body);
+		font-family: var(--font-handwriting);
+		letter-spacing: 0.02em;
+		color: var(--color-text-handwriting);
+		line-height: 1.2;
+	}
+
+	.case-study-prose .project-badges li:nth-child(3n + 1) {
+		transform: rotate(-0.9deg) translateY(-0.5px);
+	}
+
+	.case-study-prose .project-badges li:nth-child(3n + 2) {
+		transform: rotate(0.65deg) translateY(0.35px);
+	}
+
+	.case-study-prose .project-badges li:nth-child(3n + 3) {
+		transform: rotate(-0.45deg) translateY(0.2px);
+	}
+
+	.section-handwriting-list .case-study-prose li {
+		font-family: var(--font-handwriting);
+		font-size: var(--type-hand-size-label);
+		color: inherit;
+		text-wrap: balance;
+		line-height: 1.15;
+		margin-top: 1rem;
+	}
+
+	@media (max-width: 640px) {
+		.case-study-prose h1 {
+			font-size: var(--type-hand-size-display-md);
+			margin-bottom: 0.5rem;
+			white-space: normal;
+		}
+
+		.case-study-prose h3 {
+			font-size: var(--type-hand-size-display-sm);
+		}
+	}
+}

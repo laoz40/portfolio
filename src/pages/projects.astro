@@ -58,11 +58,14 @@ const projects: Array<{
 		<div
 			class="projects-layout grid grid-cols-[repeat(2,minmax(0,29.75rem))] justify-center gap-x-12 gap-y-8 max-[900px]:grid-cols-[minmax(0,1fr)] max-[900px]:justify-stretch max-[900px]:gap-7 min-[1440px]:grid-cols-[repeat(2,minmax(0,42.5rem))] min-[1440px]:gap-x-10">
 			{
-				projects.map(({ slug, frontmatter }) => {
+				projects.map(({ slug, frontmatter }, index) => {
+					const cardTilt = index % 2 === 0 ? "-0.45deg" : "0.45deg";
 					const cardContent = (
-						<ProjectCardFrame class="project-frame--grid">
+						<ProjectCardFrame
+							variant="grid"
+							tilt={cardTilt}>
 							<div
-								class="preview flex aspect-video w-full items-center justify-center overflow-hidden bg-[rgb(249_245_236)] text-center"
+								class="preview bg-media flex aspect-video w-full items-center justify-center overflow-hidden text-center"
 								aria-hidden="true">
 								{frontmatter.coverImage ? (
 									<Image
@@ -101,7 +104,7 @@ const projects: Array<{
 
 					return (
 						<a
-							class="project-card project-card-reveal group text-body flex w-full flex-col no-underline odd:[--preview-tilt:-0.45deg] even:[--preview-tilt:0.45deg] max-[900px]:w-full"
+							class="project-card project-card-reveal group text-body flex w-full flex-col no-underline"
 							href={`/projects/${slug}`}
 							aria-label={`Open ${frontmatter.title} project page`}>
 							{cardContent}

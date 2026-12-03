@@ -231,16 +231,15 @@
 {#if items.length > 0}
 	<aside class="sticky top-[calc(var(--nav-offset)+1rem)] self-start pt-2 pl-3 max-[1142px]:hidden">
 		<nav aria-label="On this page">
-			<ul class="m-0 grid list-none gap-[0.22rem] p-0">
+			<ul class="m-0 grid list-none gap-1 p-0">
 				{#each items as item (item.id)}
 					<li>
 						<a
-							class="scrollspy-link"
-							class:is-active={item.id === activeId}
+							class="group font-hand text-hand-label inline-flex py-1 leading-tight font-normal no-underline transition-[color,transform] duration-200 hover:translate-x-0.5 focus-visible:translate-x-0.5 aria-[current=location]:font-bold"
 							href={`#${item.id}`}
 							aria-current={item.id === activeId ? "location" : undefined}>
 							<span
-								class="scrollspy-link-text highlight-text"
+								class="highlight-text"
 								style="--highlight-color: var(--color-highlight-yellow-strong); --highlight-top: 0.1em; --highlight-bottom: 0.1em;">
 								{item.label}
 							</span>
@@ -251,34 +250,3 @@
 		</nav>
 	</aside>
 {/if}
-
-<style>
-	.scrollspy-link {
-		display: inline-flex;
-		padding: 0.2rem 0;
-		font-family: var(--font-handwriting);
-		font-size: var(--type-hand-size-label);
-		font-weight: 400;
-		line-height: 1.25;
-		text-decoration: none;
-		transition:
-			color 180ms ease,
-			transform 180ms ease;
-	}
-
-	.scrollspy-link:hover,
-	.scrollspy-link:focus-visible {
-		transform: translateX(0.12rem);
-	}
-
-	.scrollspy-link.is-active {
-		font-weight: 700;
-	}
-
-	.scrollspy-link:hover .scrollspy-link-text::before,
-	.scrollspy-link:focus-visible .scrollspy-link-text::before,
-	.scrollspy-link.is-active .scrollspy-link-text::before {
-		transform: var(--highlight-transform-active, scaleX(1) skewX(-4deg) rotate(-1.2deg));
-		opacity: 1;
-	}
-</style>

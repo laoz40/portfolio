@@ -100,6 +100,9 @@ type SectionMediaKind = "none" | "carousel" | "video" | "image";
 export type ResolvedSectionData = {
 	variant: NonNullable<CaseStudySection["variant"]>;
 	sectionClass: string | undefined;
+	isFeatured: boolean;
+	isCarousel: boolean;
+	isMediaOnly: boolean;
 	sectionProps: Record<string, unknown>;
 	sectionLinks: SectionLink[];
 	linksAriaLabel: string | undefined;
@@ -211,10 +214,16 @@ export function getSectionRenderState(section: CaseStudySection): ResolvedSectio
 	const frontmatterSection = frontmatter.section;
 	const variant = getSectionVariant(section, frontmatterSection);
 	const resolvedMedia = resolveSectionMedia(section.media, frontmatterSection?.media);
+	const contentState = getSectionContentState(section, frontmatter);
+	const isMediaOnly =
+		contentState.sectionClass?.split(/\s+/).includes("section--media-only") ?? false;
 
 	return {
 		variant,
-		...getSectionContentState(section, frontmatter),
+		isFeatured: variant === "featured",
+		isCarousel: variant === "carousel",
+		isMediaOnly,
+		...contentState,
 		...getCarouselRenderConfig(resolvedMedia),
 		...getResolvedMediaState(variant, resolvedMedia),
 	};
