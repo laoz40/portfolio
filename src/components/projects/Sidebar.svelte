@@ -2,8 +2,13 @@
 	import { onMount } from "svelte";
 	import { SvelteMap, SvelteSet } from "svelte/reactivity";
 
-	export let rootSelector = "[data-scrollspy-root]";
-	export let headingSelector = "h2";
+	const {
+		rootSelector = "[data-scrollspy-root]",
+		headingSelector = "h2",
+	}: {
+		rootSelector?: string;
+		headingSelector?: string;
+	} = $props();
 
 	type ScrollSpyItem = {
 		id: string;
@@ -133,8 +138,8 @@
 		return new Map(items.map((item) => [item.target, item.id] as const));
 	}
 
-	let items: ScrollSpyItem[] = [];
-	let activeId = "";
+	let items = $state<ScrollSpyItem[]>([]);
+	let activeId = $state("");
 
 	onMount(() => {
 		let observer: IntersectionObserver | null = null;

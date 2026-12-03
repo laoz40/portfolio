@@ -8,12 +8,21 @@
 		description?: string;
 	};
 
-	export let items: CarouselItem[] = [];
-	export let imageFit: "cover" | "contain" = "cover";
-	export let aspectRatio: "4:3" | "16:9" = "4:3";
-	export let background: "default" | "black" = "default";
-	let className = "";
-	export { className as class };
+	type Props = {
+		items?: CarouselItem[];
+		imageFit?: "cover" | "contain";
+		aspectRatio?: "4:3" | "16:9";
+		background?: "default" | "black";
+		class?: string;
+	};
+
+	const {
+		items = [],
+		imageFit = "cover",
+		aspectRatio = "4:3",
+		background = "default",
+		class: className = "",
+	}: Props = $props();
 
 	const swipeThreshold = 48;
 	const pointerActivationThreshold = 12;
@@ -22,7 +31,7 @@
 	const navButtonBaseClass =
 		"pointer-events-auto font-hand text-hand-title-md bg-paper border-border-soft-token absolute top-1/2 -translate-y-1/2 cursor-pointer border px-2.5 py-1 font-bold uppercase shadow-[3px_4px_3px_var(--color-shadow-paper-button)] transition-[box-shadow,transform,opacity] duration-200 hover:-translate-y-[calc(50%+4px)] hover:shadow-[4px_5px_4px_var(--color-shadow-paper-button-hover)] focus-visible:-translate-y-[calc(50%+4px)] focus-visible:shadow-[4px_5px_4px_var(--color-shadow-paper-button-hover)] disabled:cursor-not-allowed disabled:opacity-40 max-sm:static max-sm:translate-y-0 max-sm:rotate-0 max-sm:px-2 max-sm:py-1 max-sm:hover:-translate-y-0.5 max-sm:focus-visible:-translate-y-0.5";
 
-	let currentIndex = 0;
+	let currentIndex = $state(0);
 	let activePointerId: number | null = null;
 	let pointerStartX = 0;
 	let pointerStartY = 0;
@@ -30,16 +39,19 @@
 	let pointerDeltaY = 0;
 	let isSwiping = false;
 
-	$: slideCount = items.length;
-	$: maxIndex = Math.max(slideCount - 1, 0);
-	$: currentIndex = Math.min(currentIndex, maxIndex);
-	$: carouselMaxWidth =
-		slideCount > 0 ? Math.max(...items.map((item) => item.image.width)) : defaultCarouselMaxWidth;
-	$: hasMultipleSlides = slideCount > 1;
-	$: slideAspectClass = aspectRatio === "16:9" ? "aspect-video" : "aspect-4/3";
-	$: mobileMediaAspectClass = aspectRatio === "16:9" ? "max-sm:aspect-video" : "max-sm:aspect-4/3";
-	$: slideBgClass = background === "black" ? "bg-black" : "bg-media";
-	$: imageFitClass = imageFit === "contain" ? "object-contain" : "object-cover";
+	const slideCount = $derived(items.length);
+	const maxIndex = $derived(Math.max(slideCount - 1, 0));
+	const activeIndex = $derived(Math.min(currentIndex, maxIndex));
+	const carouselMaxWidth = $derived(
+		slideCount > 0 ? Math.max(...items.map((item) => item.image.width)) : defaultCarouselMaxWidth,
+	);
+	const hasMultipleSlides = $derived(slideCount > 1);
+	const slideAspectClass = $derived(aspectRatio === "16:9" ? "aspect-video" : "aspect-4/3");
+	const mobileMediaAspectClass = $derived(
+		aspectRatio === "16:9" ? "max-sm:aspect-video" : "max-sm:aspect-4/3",
+	);
+	const slideBgClass = $derived(background === "black" ? "bg-black" : "bg-media");
+	const imageFitClass = $derived(imageFit === "contain" ? "object-contain" : "object-cover");
 
 	function clampIndex(index: number): number {
 		return Math.min(Math.max(index, 0), maxIndex);
@@ -50,19 +62,19 @@
 	}
 
 	function goPrev(): void {
-		if (currentIndex === 0) {
+		if (activeIndex === 0) {
 			return;
 		}
 
-		goTo(currentIndex - 1);
+		goTo(activeIndex - 1);
 	}
 
 	function goNext(): void {
-		if (currentIndex >= maxIndex) {
+		if (activeIndex >= maxIndex) {
 			return;
 		}
 
-		goTo(currentIndex + 1);
+		goTo(activeIndex + 1);
 	}
 
 	function resetSwipeState(): void {
@@ -175,13 +187,13 @@
 			class="paper-frame max-sm:bg-paper relative max-w-full min-w-0 rotate-[var(--section-media-tilt,0deg)] touch-pan-y max-sm:rotate-0"
 			role="group"
 			aria-label="Project media carousel"
-			on:pointerdown={handlePointerDown}
-			on:pointermove={handlePointerMove}
-			on:pointerup={handlePointerUp}
-			on:pointercancel={handlePointerCancel}>
+			onpointerdown={handlePointerDown}
+			onpointermove={handlePointerMove}
+			onpointerup={handlePointerUp}
+			onpointercancel={handlePointerCancel}>
 			<div
 				class="flex w-full min-w-0 transition-transform duration-250 ease-out motion-reduce:transition-none"
-				style={`transform: translateX(${currentIndex * -100}%);`}>
+				style={`transform: translateX(${activeIndex * -100}%);`}>
 				{#each items as item, index (item.image.src)}
 					<div
 						class={`max-sm:bg-paper relative flex w-full min-w-full shrink-0 items-end overflow-hidden max-sm:grid max-sm:aspect-auto max-sm:grid-cols-1 max-sm:items-stretch ${slideAspectClass} ${slideBgClass}`}
@@ -225,9 +237,9 @@
 					<button
 						type="button"
 						class="size-3 cursor-pointer rounded-full border-0 bg-(--color-indicator-light) p-0 transition-[transform,background-color,opacity] duration-200 hover:scale-110 hover:bg-(--color-indicator-light-hover) focus-visible:scale-110 focus-visible:bg-(--color-indicator-light-hover) focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--color-accent) aria-[current=true]:scale-120 aria-[current=true]:bg-(--color-indicator-light-active) max-sm:bg-(--color-indicator-dark) max-sm:hover:bg-(--color-indicator-dark-hover) max-sm:focus-visible:bg-(--color-indicator-dark-hover) max-sm:aria-[current=true]:bg-(--color-indicator-dark-active)"
-						on:click={() => goTo(dotIndex)}
+						onclick={() => goTo(dotIndex)}
 						aria-label={`Go to slide ${dotIndex + 1}: ${carouselItem.title ?? carouselItem.alt}`}
-						aria-current={dotIndex === currentIndex ? "true" : "false"}
+						aria-current={dotIndex === activeIndex ? "true" : "false"}
 						disabled={!hasMultipleSlides}></button>
 				{/each}
 			</div>
@@ -237,17 +249,17 @@
 			<button
 				type="button"
 				class={`${navButtonBaseClass} left-3 -rotate-[1.5deg]`}
-				on:click={goPrev}
+				onclick={goPrev}
 				aria-label="Previous slide"
-				disabled={!hasMultipleSlides || currentIndex === 0}>
+				disabled={!hasMultipleSlides || activeIndex === 0}>
 				&lt; Prev
 			</button>
 			<button
 				type="button"
 				class={`${navButtonBaseClass} right-3 rotate-[1.5deg]`}
-				on:click={goNext}
+				onclick={goNext}
 				aria-label="Next slide"
-				disabled={!hasMultipleSlides || currentIndex === maxIndex}>
+				disabled={!hasMultipleSlides || activeIndex === maxIndex}>
 				Next &gt;
 			</button>
 		</div>

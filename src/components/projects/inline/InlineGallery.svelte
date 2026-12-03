@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { onMount } from "svelte";
+	import { onMount, type Snippet } from "svelte";
 
-	export let galleryId: string;
+	const { galleryId, children }: { galleryId: string; children?: Snippet } = $props();
 
-	let root: HTMLDivElement | null = null;
+	let root = $state<HTMLDivElement | null>(null);
 
 	function replacePlaceholder(): void {
 		const placeholder = document.querySelector(`.inline-gallery[data-gallery="${galleryId}"]`);
@@ -34,5 +34,5 @@
 	bind:this={root}
 	hidden
 	aria-hidden="true">
-	<slot />
+	{@render children?.()}
 </div>
