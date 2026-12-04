@@ -24,12 +24,14 @@ const { title, description, pathname, ogImage, ogImageAlt, headingSelector = "h2
 	ogImage={ogImage}
 	ogImageAlt={ogImageAlt}>
 	<div
+		data-pencil-paper
 		class="case-study-layout max-sidebar:grid-cols-1 mx-auto mt-4 grid w-full items-start gap-10">
 		<Sidebar
 			client:load
 			headingSelector={headingSelector}
 		/>
 		<article
+			data-pencil-paper
 			class="project-content mx-0 flex w-full flex-col gap-12 pl-4 max-sm:px-0"
 			data-scrollspy-root>
 			<slot />
