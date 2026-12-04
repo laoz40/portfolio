@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import DefaultLayout from "../layouts/DefaultLayout.astro";
+import HeroHandwriting from "../components/home/HeroHandwriting.astro";
 import HeroSketchCluster from "../components/home/HeroSketchCluster.astro";
 import HeroLogoCluster from "../components/home/HeroLogoCluster.astro";
 import ImperfectButton from "../components/home/ImperfectButton.astro";
@@ -16,8 +17,7 @@ if (!featuredEntry) {
 }
 
 const featuredProject = featuredEntry.data;
-const heroTitle = "Welcome to Leo's Website!";
-const heroTitleLines = ["Welcome to", "Leo's Website!"];
+const roles = ["Full Stack Developer", "UX Designer"];
 ---
 
 <DefaultLayout
@@ -33,31 +33,29 @@ const heroTitleLines = ["Welcome to", "Leo's Website!"];
 
 		<div
 			class="hero-copy max-nav:max-w-96 relative z-2 flex w-full max-w-216 flex-col items-center gap-4 max-[1100px]:max-w-136 max-sm:max-w-80 max-sm:gap-[0.9rem]">
-			<h1
-				class="hero-title text-hand-display-lg m-0 max-w-[12ch] text-center leading-[0.96] font-bold tracking-[-0.04em] text-balance max-sm:max-w-[10ch]"
-				aria-label={heroTitle}>
-				{
-					heroTitleLines.map((line) => (
-						<span class="hero-title-line relative mx-auto flex w-fit flex-col items-center overflow-hidden [&+&]:mt-[0.08em]">
-							<span
-								class="heading-text hero-title-text inline-block"
-								aria-hidden="true">
-								{line}
-							</span>
-						</span>
-					))
-				}
-			</h1>
+			<HeroHandwriting />
 
 			<div class="hero-roles flex flex-col items-center gap-[0.35rem] max-sm:gap-[0.2rem]">
-				<h2
-					class="text-hand-display-sm m-0 text-center leading-[1.05] tracking-[-0.02em] text-balance max-sm:max-w-[15ch]">
-					<span class="heading-text">Full Stack Developer</span>
-				</h2>
-				<h2
-					class="text-hand-display-sm m-0 text-center leading-[1.05] tracking-[-0.02em] text-balance max-sm:max-w-[15ch]">
-					<span class="heading-text">UX Designer</span>
-				</h2>
+				{
+					roles.map((role) => (
+						<h2
+							aria-label={role}
+							class="text-hand-display-sm m-0 text-center leading-[1.05] tracking-[-0.02em] text-balance max-sm:max-w-[15ch]">
+							{role.split(" ").map((word, index) => (
+								<>
+									{index > 0 && " "}
+									<span
+										aria-hidden="true"
+										class="heading-text inline-block whitespace-nowrap">
+										{Array.from(word, (letter) => (
+											<span class="hero-letter inline-block">{letter}</span>
+										))}
+									</span>
+								</>
+							))}
+						</h2>
+					))
+				}
 			</div>
 		</div>
 

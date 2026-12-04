@@ -6,7 +6,6 @@ import {
 	motionSlackMs,
 	observerSlackMs,
 	projectsTimings,
-	sequenceDuration,
 } from "../../../../src/animation/timings.ts";
 
 export type MotionMode = "full" | "reduced";
@@ -20,6 +19,7 @@ export type NodeAssert = {
 	optional?: boolean;
 	opacity?: OpacityExpect;
 	clip?: ClipExpect;
+	dashoffset?: OpacityExpect;
 	translateY?: { hiddenMin?: number; revealedMax?: number };
 };
 
@@ -33,8 +33,8 @@ export type AnimPhase = {
 };
 
 export type OrderCheck = {
-	earlier: { selector: string; reveal: "clip" | "opacity" };
-	later: { selector: string; reveal: "clip" | "opacity" };
+	earlier: { selector: string; reveal: "clip" | "opacity" | "dashoffset" };
+	later: { selector: string; reveal: "clip" | "opacity" | "dashoffset" };
 };
 
 export type AnimationRecipe = {
@@ -48,12 +48,7 @@ export type AnimationRecipe = {
 	reduced: AnimPhase[];
 };
 
-const heroTitleLineCount = 2;
-const heroTitleSeq = sequenceDuration(
-	heroTitleLineCount,
-	heroTimings.titleDuration,
-	heroTimings.titleGap,
-);
+const heroTitleSeq = heroTimings.titleDuration;
 const heroSubtitleDelay = heroTimings.afterTitleDelay + heroTitleSeq;
 const heroActionsDelay =
 	heroSubtitleDelay + heroTimings.subtitleDuration + heroTimings.afterSubtitleDelay;
@@ -62,9 +57,9 @@ const heroDoneMs =
 	Math.round((heroCardDelay + heroTimings.featuredCardDuration) * 1000) + motionSlackMs;
 const heroCtaMs =
 	Math.round(heroTimings.featuredCtaDuration * 1000) + motionSlackMs + observerSlackMs;
-const heroAfterTitleMs = Math.round((heroTitleSeq + 0.15) * 1000);
+const heroAfterTitleMs = Math.round((heroTitleSeq + 0.03) * 1000);
 const heroAfterRolesMs = Math.round(
-	(heroSubtitleDelay + heroTimings.subtitleDuration + 0.1) * 1000,
+	(heroSubtitleDelay + heroTimings.subtitleDuration + 0.04) * 1000,
 );
 const heroAfterActionsMs = Math.round(
 	(heroActionsDelay + heroTimings.actionsDuration + 0.1) * 1000,
@@ -112,8 +107,8 @@ const hiddenBottom: NodeAssert["clip"] = "hidden-bottom";
 const revealedClip: NodeAssert["clip"] = "revealed";
 
 const heroHidden: NodeAssert[] = [
-	{ selector: ".hero-title-text", all: true, clip: hiddenRight },
-	{ selector: ".hero-roles", opacity: hiddenOpacity },
+	{ selector: ".hero-pen", all: true, dashoffset: "hidden" },
+	{ selector: ".hero-letter", all: true, clip: hiddenBottom },
 	{ selector: ".hero-actions", opacity: hiddenOpacity },
 	{ selector: ".hero-image-reveal", all: true, clip: hiddenBottom },
 	{ selector: ".hero-note", clip: hiddenRight },
@@ -126,8 +121,8 @@ const heroHidden: NodeAssert[] = [
 ];
 
 const heroRevealed: NodeAssert[] = [
-	{ selector: ".hero-title-text", all: true, clip: revealedClip },
-	{ selector: ".hero-roles", opacity: revealedOpacity },
+	{ selector: ".hero-pen", all: true, dashoffset: "revealed" },
+	{ selector: ".hero-letter", all: true, clip: revealedClip },
 	{ selector: ".hero-actions", opacity: revealedOpacity },
 	{ selector: ".hero-image-reveal", all: true, clip: revealedClip },
 	{ selector: ".hero-note", clip: revealedClip },
@@ -139,7 +134,7 @@ const heroRevealed: NodeAssert[] = [
 ];
 
 const heroTitleRevealed: NodeAssert[] = [
-	{ selector: ".hero-title-text", all: true, clip: revealedClip },
+	{ selector: ".hero-pen", all: true, dashoffset: "revealed" },
 ];
 
 const heroCardStillOffscreen: NodeAssert[] = [
@@ -160,7 +155,7 @@ const heroCardStillTranslating: NodeAssert[] = [
 ];
 
 const heroStillBelowTitle: NodeAssert[] = [
-	{ selector: ".hero-roles", opacity: hiddenOpacity },
+	{ selector: ".hero-letter", all: true, clip: hiddenBottom },
 	{ selector: ".hero-actions", opacity: hiddenOpacity },
 	{ selector: ".hero-image-reveal", all: true, clip: hiddenBottom },
 	{ selector: ".hero-note", clip: hiddenRight },
@@ -182,11 +177,11 @@ export const animationFeatures: Record<string, AnimationRecipe> = {
 		revealedMs: () => heroDoneMs,
 		order: [
 			{
-				earlier: { selector: ".hero-title-text", reveal: "clip" },
-				later: { selector: ".hero-roles", reveal: "opacity" },
+				earlier: { selector: ".hero-pen", reveal: "dashoffset" },
+				later: { selector: ".hero-letter", reveal: "clip" },
 			},
 			{
-				earlier: { selector: ".hero-roles", reveal: "opacity" },
+				earlier: { selector: ".hero-letter", reveal: "clip" },
 				later: { selector: ".hero-actions", reveal: "opacity" },
 			},
 			{
@@ -208,7 +203,7 @@ export const animationFeatures: Record<string, AnimationRecipe> = {
 				screenshot: true,
 				assert: [
 					...heroTitleRevealed,
-					{ selector: ".hero-roles", opacity: revealedOpacity },
+					{ selector: ".hero-letter", all: true, clip: revealedClip },
 					...heroStillBelowRoles,
 				],
 			},
@@ -218,7 +213,7 @@ export const animationFeatures: Record<string, AnimationRecipe> = {
 				screenshot: true,
 				assert: [
 					...heroTitleRevealed,
-					{ selector: ".hero-roles", opacity: revealedOpacity },
+					{ selector: ".hero-letter", all: true, clip: revealedClip },
 					{ selector: ".hero-actions", opacity: revealedOpacity },
 					{ selector: ".hero-note", clip: revealedClip },
 					...heroCardStillOffscreen,
@@ -230,7 +225,7 @@ export const animationFeatures: Record<string, AnimationRecipe> = {
 				screenshot: true,
 				assert: [
 					...heroTitleRevealed,
-					{ selector: ".hero-roles", opacity: revealedOpacity },
+					{ selector: ".hero-letter", all: true, clip: revealedClip },
 					{ selector: ".hero-actions", opacity: revealedOpacity },
 					{ selector: ".hero-image-reveal", all: true, clip: revealedClip },
 					{ selector: ".hero-note", clip: revealedClip },

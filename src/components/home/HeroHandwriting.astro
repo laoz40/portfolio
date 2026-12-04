@@ -1,0 +1,149 @@
+---
+// Pen centerlines in the handwriting font's coordinates at a 100-unit font size.
+const W = "M16 24 Q23 80 28 79 Q32 79 41 43 Q47 21 49 31 Q54 83 61 82 Q66 82 80 24";
+const e = "M-1 64 Q29 65 24 51 Q18 40 7 50 Q-3 59 0 73 Q1 85 25 80";
+const o = "M23 51 Q12 43 3 55 Q-3 62 1 74 Q7 85 21 77 Q34 68 26 54 Z";
+const t = ["M29 38 L27 81", "M17 58 L40 56"];
+const s = "M18 48 Q1 46 0 56 Q0 61 10 66 Q24 72 16 79 Q10 84 0 79";
+const lines = [
+	[
+		{
+			word: "Welcome",
+			width: 340,
+			letters: [
+				{ x: 0, paths: [W] },
+				{ x: 96, paths: [e] },
+				{ x: 0, paths: ["M139 25 L136 82"] },
+				{ x: 0, paths: ["M177 46 Q160 45 154 59 Q149 73 160 79 Q169 84 181 80"] },
+				{ x: 196, paths: [o] },
+				{
+					x: 0,
+					paths: ["M242 48 L239 80 Q239 57 251 52 Q265 45 261 78 Q260 58 272 52 Q283 44 281 81"],
+				},
+				{ x: 296, paths: [e] },
+			],
+		},
+		{
+			word: "to",
+			width: 102,
+			letters: [
+				{ x: 0, paths: t },
+				{ x: 55, paths: [o] },
+			],
+		},
+	],
+	[
+		{
+			word: "Leo's",
+			width: 203,
+			letters: [
+				{ x: 0, paths: ["M22 24 Q18 47 17 80 Q26 83 47 80"] },
+				{ x: 64, paths: [e] },
+				{ x: 105, paths: [o] },
+				{ x: 0, paths: ["M152 26 L149 40"] },
+				{ x: 167, paths: [s] },
+			],
+		},
+		{
+			word: "Website!",
+			width: 332,
+			letters: [
+				{ x: 0, paths: [W] },
+				{ x: 96, paths: [e] },
+				{ x: 0, paths: ["M140 26 Q140 60 137 82 Q136 55 150 51 Q160 48 161 66 Q163 80 138 83"] },
+				{ x: 177, paths: [s] },
+				{ x: 0, paths: ["M210 52 L210 81", "M211 34 l0.1 0"] },
+				{ x: 210, paths: t },
+				{ x: 266, paths: [e] },
+				{ x: 0, paths: ["M314 22 L310 64", "M309 82 l0.1 0"] },
+			],
+		},
+	],
+];
+---
+
+<h1
+	class="hero-title"
+	aria-label="Welcome to Leo's Website!">
+	{
+		lines.map((line) => (
+			<span class="hero-title-line">
+				{line.map(({ word, width, letters }) => {
+					const id = "hero-ink-" + word.replace(/[^a-z]/gi, "");
+					return (
+						<svg
+							class="hero-title-text"
+							viewBox={`0 0 ${width} 125`}
+							aria-hidden="true"
+							focusable="false">
+							<defs>
+								<mask
+									id={id}
+									maskUnits="userSpaceOnUse"
+									style="mask-type: alpha">
+									{letters.map(({ x, paths }) => (
+										<g transform={`translate(${x} 0)`}>
+											{paths.map((d) => (
+												<path
+													class="hero-pen"
+													d={d}
+													pathLength="1"
+													stroke-dasharray="1"
+													fill="none"
+													stroke="currentColor"
+													stroke-width="28"
+													stroke-linecap="round"
+													stroke-linejoin="round"
+												/>
+											))}
+										</g>
+									))}
+								</mask>
+							</defs>
+							<text
+								class="heading-text"
+								x="10"
+								y="95"
+								style={`--word-mask: url(#${id})`}>
+								{word}
+							</text>
+						</svg>
+					);
+				})}
+			</span>
+		))
+	}
+</h1>
+<style>
+	.hero-title {
+		margin: 0;
+		width: 100%;
+		font-size: var(--type-hand-size-display-lg);
+		color: var(--color-text-handwriting);
+	}
+	.hero-title-line {
+		display: flex;
+		justify-content: center;
+		height: 1.1em;
+	}
+	.hero-title-text {
+		width: auto;
+		height: 1.25em;
+		flex: none;
+		overflow: visible;
+	}
+	:global(.hero-writing) text {
+		mask: var(--word-mask);
+	}
+	text {
+		font-family: var(--font-handwriting);
+		font-size: 100px;
+		font-weight: 700;
+		fill: currentColor;
+	}
+	@media (max-width: 520px) {
+		.hero-title {
+			font-size: min(var(--type-hand-size-display-lg), 10vw);
+		}
+	}
+</style>
