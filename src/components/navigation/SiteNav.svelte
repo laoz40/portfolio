@@ -81,16 +81,13 @@
 		</svg>
 	</div>
 
-	<div class="nav-brand max-nav:flex-[1_1_auto] relative z-1 font-bold">
+	<div class="nav-brand max-nav:flex-[1_1_auto] relative z-1 flex font-bold">
 		<a
-			class="nav-link inline-block no-underline"
+			class="nav-link selectable inline-block no-underline"
 			on:click={closeMenu}
-			href="/">
-			<span
-				class="nav-link-text selectable"
-				style={`--highlight-color: ${highlightByVariant.lime};`}>
-				Leo Zhou
-			</span>
+			href="/"
+			style={`--highlight-color: ${highlightByVariant.lime};`}>
+			Leo Zhou
 		</a>
 	</div>
 
@@ -119,12 +116,9 @@
 			<a
 				class="nav-link max-nav:w-full inline-block no-underline"
 				on:click={closeMenu}
-				href={link.href}>
-				<span
-					class="nav-link-text"
-					style={`--highlight-color: ${highlightByVariant[link.variant]};`}>
-					{link.label}
-				</span>
+				href={link.href}
+				style={`--highlight-color: ${highlightByVariant[link.variant]};`}>
+				{link.label}
 			</a>
 		{/each}
 	</div>
@@ -214,7 +208,7 @@
 		transform: translateY(0);
 	}
 
-	.nav-link-text {
+	.nav-link {
 		position: relative;
 		display: inline-block;
 		font-family: var(--font-handwriting);
@@ -230,11 +224,11 @@
 		user-select: none;
 	}
 
-	.nav-link-text.selectable {
+	.nav-link.selectable {
 		user-select: text;
 	}
 
-	.nav-link-text::before {
+	.nav-link::before {
 		content: "";
 		position: absolute;
 		left: var(--highlight-left);
@@ -267,13 +261,13 @@
 		pointer-events: none;
 	}
 
-	.nav-link:hover .nav-link-text::before,
-	.nav-link:focus-visible .nav-link-text::before {
+	.nav-link:hover::before,
+	.nav-link:focus-visible::before {
 		transform: var(--highlight-transform-active, scaleX(1) skewX(-4deg) rotate(-1.2deg));
 		opacity: 1;
 	}
 
-	.nav-link:active .nav-link-text {
+	.nav-link:active {
 		transform: scale(0.95);
 	}
 
@@ -339,13 +333,13 @@
 			display: flex;
 		}
 
-		.nav-links .nav-link-text {
+		.nav-links .nav-link {
 			width: 100%;
 			font-size: var(--type-hand-size-title-md);
 			padding: 0.82rem 0.75rem;
 		}
 
-		.nav-brand .nav-link-text {
+		.nav-brand .nav-link {
 			font-size: var(--type-hand-size-title-sm);
 		}
 	}
