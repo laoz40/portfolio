@@ -13,11 +13,14 @@ const projects = (await getCollection("projects")).sort((a, b) => a.data.order -
 	title="Projects Portfolio | Leo Zhou"
 	description="Browse Leo Zhou's frontend and UX case studies, including product design, web app development, and website redesign projects."
 	pathname="/projects">
-	<section class="projects-page">
-		<h1 class="text-hand-display-md m-0 mb-10 text-center font-bold">
-			<span class="projects-heading-reveal inline-block">My projects</span>
+	<section
+		data-pencil-paper
+		class="projects-page">
+		<h1 class="text-hand-display-md mx-auto mb-10 w-fit text-center font-bold">
+			<span class="heading-text projects-heading-reveal inline-block">My projects</span>
 		</h1>
 		<div
+			data-pencil-paper
 			class="projects-layout grid grid-cols-[repeat(2,minmax(0,29.75rem))] justify-center gap-x-12 gap-y-8 max-[900px]:grid-cols-[minmax(0,1fr)] max-[900px]:justify-stretch max-[900px]:gap-7 min-[1440px]:grid-cols-[repeat(2,minmax(0,42.5rem))] min-[1440px]:gap-x-10">
 			{
 				projects.map(({ id, data }, index) => {

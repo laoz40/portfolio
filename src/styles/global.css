@@ -365,3 +365,42 @@
 		--type-hand-size-display-lg: calc(2.55rem * var(--type-hand-size-adjust));
 	}
 }
+
+@media (pointer: fine) {
+	.case-study-prose :is(h1, h2, h3, h4, h5, h6) {
+		width: fit-content;
+		max-width: 100%;
+	}
+
+	html {
+		cursor:
+			url("/cursors/pen-default.svg") 6 6,
+			auto;
+	}
+
+	:where(p, li, dt, dd, blockquote, figcaption, pre, code, label, .heading-text),
+	.case-study-prose :is(h1, h2, h3, h4, h5, h6),
+	textarea,
+	input:is(
+		:not([type]),
+		[type="text"],
+		[type="search"],
+		[type="url"],
+		[type="email"],
+		[type="password"],
+		[type="tel"],
+		[type="number"]
+	),
+	[contenteditable="true"] {
+		cursor:
+			url("/cursors/pen-text.svg") 16 30,
+			text;
+	}
+
+	:is(a[href], button, [role="button"], summary, .cursor-pointer):not(:disabled),
+	:is(a[href], button:enabled, [role="button"], summary) * {
+		cursor:
+			url("/cursors/pen-pointer.svg") 6 26,
+			pointer;
+	}
+}
