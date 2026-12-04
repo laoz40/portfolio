@@ -1,11 +1,10 @@
 import { animate } from "motion";
 import { prefersReducedMotion } from "./motionPreferences";
-import { heroTimings as timings, sequenceDuration } from "./timings";
+import { heroTimings as timings } from "./timings";
 
 type HeroElements = {
-	titleLines: HTMLElement[];
-	subtitleLines: HTMLElement[];
-	subtitle: Element | null;
+	strokes: SVGPathElement[];
+	letters: HTMLElement[];
 	actions: Element | null;
 	imageClusters: HTMLElement[];
 	footerNote: Element | null;
@@ -14,19 +13,11 @@ type HeroElements = {
 };
 
 function collectHeroElements(hero: HTMLElement): HeroElements | null {
-	const titleLines = Array.from(hero.querySelectorAll(".hero-title-text")).filter(
-		(line): line is HTMLElement => line instanceof HTMLElement,
-	);
-	if (!titleLines.length) {
-		return null;
-	}
-
+	const strokes = Array.from(hero.querySelectorAll<SVGPathElement>(".hero-pen"));
+	if (!strokes.length) return null;
 	return {
-		titleLines,
-		subtitleLines: Array.from(hero.querySelectorAll(".hero-roles h2")).filter(
-			(line): line is HTMLElement => line instanceof HTMLElement,
-		),
-		subtitle: hero.querySelector(".hero-roles"),
+		strokes,
+		letters: Array.from(hero.querySelectorAll<HTMLElement>(".hero-letter")),
 		actions: hero.querySelector(".hero-actions"),
 		imageClusters: Array.from(hero.querySelectorAll(".hero-image-reveal")).filter(
 			(cluster): cluster is HTMLElement => cluster instanceof HTMLElement,
@@ -37,31 +28,9 @@ function collectHeroElements(hero: HTMLElement): HeroElements | null {
 	};
 }
 
-function revealClipPath(lines: HTMLElement[]): void {
-	lines.forEach((line) => {
-		line.style.clipPath = "inset(0 0% 0 0)";
-	});
-}
-
 function showHeroReducedMotion(elements: HeroElements): void {
-	const {
-		titleLines,
-		subtitleLines,
-		subtitle,
-		actions,
-		imageClusters,
-		footerNote,
-		featuredCard,
-		featuredCta,
-	} = elements;
+	const { actions, imageClusters, footerNote, featuredCard, featuredCta } = elements;
 
-	revealClipPath(titleLines);
-	revealClipPath(subtitleLines);
-
-	if (subtitle instanceof HTMLElement) {
-		subtitle.style.opacity = "1";
-		subtitle.style.transform = "translateY(0)";
-	}
 	if (actions instanceof HTMLElement) {
 		actions.style.opacity = "1";
 		actions.style.transform = "translateY(0)";
@@ -83,32 +52,9 @@ function showHeroReducedMotion(elements: HeroElements): void {
 	}
 }
 
-function hideClipPath(lines: HTMLElement[]): void {
-	lines.forEach((line) => {
-		line.style.clipPath = "inset(0 100% 0 0)";
-		line.style.willChange = "clip-path";
-	});
-}
-
 function setHeroHiddenState(elements: HeroElements): void {
-	const {
-		titleLines,
-		subtitleLines,
-		subtitle,
-		actions,
-		imageClusters,
-		footerNote,
-		featuredCard,
-		featuredCta,
-	} = elements;
+	const { actions, imageClusters, footerNote, featuredCard, featuredCta } = elements;
 
-	hideClipPath(titleLines);
-	hideClipPath(subtitleLines);
-
-	if (subtitle instanceof HTMLElement) {
-		subtitle.style.opacity = "0";
-		subtitle.style.transform = "translateY(6px)";
-	}
 	if (actions instanceof HTMLElement) {
 		actions.style.opacity = "0";
 		actions.style.transform = "translateY(8px)";
@@ -192,36 +138,8 @@ function animateFeaturedCard(featuredCard: HTMLElement, delay: number): void {
 	);
 }
 
-function clearWillChangeAfterTitle(
-	lineControls: ReturnType<typeof animate>,
-	elements: HeroElements,
-): void {
-	const { titleLines, subtitleLines, imageClusters } = elements;
-
-	void lineControls.finished.then(() => {
-		titleLines.forEach((line) => {
-			line.style.willChange = "";
-		});
-		subtitleLines.forEach((line) => {
-			line.style.willChange = "";
-		});
-		imageClusters.forEach((cluster) => {
-			cluster.style.willChange = "";
-		});
-	});
-}
-
-function runHeroMotionSequence(elements: HeroElements): void {
-	const {
-		titleLines,
-		subtitleLines,
-		subtitle,
-		actions,
-		imageClusters,
-		footerNote,
-		featuredCard,
-		featuredCta,
-	} = elements;
+function runHeroMotionSequence(hero: HTMLElement, elements: HeroElements): void {
+	const { actions, imageClusters, footerNote, featuredCard, featuredCta } = elements;
 
 	setHeroHiddenState(elements);
 
@@ -229,44 +147,52 @@ function runHeroMotionSequence(elements: HeroElements): void {
 		setupFeaturedCtaReveal(featuredCta);
 	}
 
-	const lineControls = animate(
-		titleLines,
-		{ clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)"] },
-		{
-			duration: timings.titleDuration,
-			ease: "easeOut",
-			delay: (index) => index * (timings.titleDuration + timings.titleGap),
-		},
-	);
-
-	const subtitleDelay =
-		timings.afterTitleDelay +
-		sequenceDuration(titleLines.length, timings.titleDuration, timings.titleGap);
-
-	if (subtitleLines.length) {
-		animate(
-			subtitleLines,
-			{ clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)"] },
+	// Weight the writing time by distance so a dot takes less time than a loop.
+	const lengths = elements.strokes.map((stroke) => stroke.getTotalLength());
+	const totalLength = lengths.reduce((sum, length) => sum + length, 0);
+	let elapsed = 0;
+	hero.classList.add("hero-writing");
+	elements.strokes.forEach((stroke, index) => {
+		const duration = (timings.titleDuration * lengths[index]) / totalLength;
+		const drawing = stroke.animate(
+			[
+				{ strokeDashoffset: "1", opacity: 0 },
+				{ opacity: 1, offset: 0.001 },
+				{ strokeDashoffset: "0", opacity: 1 },
+			],
 			{
-				duration: timings.subtitleDuration,
-				ease: "easeOut",
-				delay: subtitleDelay,
+				delay: elapsed * 1000,
+				duration: duration * 1000,
+				fill: "backwards",
 			},
 		);
-	}
+		if (index === elements.strokes.length - 1) {
+			void drawing.finished.then(() => hero.classList.remove("hero-writing"));
+		}
+		elapsed += duration;
+	});
 
-	if (subtitle instanceof HTMLElement) {
-		animate(
-			subtitle,
-			{ opacity: [0, 1] },
-			{ duration: timings.subtitleDuration, delay: subtitleDelay },
-		);
-	}
+	const subtitleDelay = timings.titleDuration + timings.afterTitleDelay;
+	const letterDuration = 0.09;
+	// Space the letters by their printed width and pause briefly before each word.
+	const beats = elements.letters.map((letter) => {
+		const penLift = letter.nextElementSibling ? 0 : letter.offsetHeight * 0.35;
+		return letter.offsetWidth + penLift;
+	});
+	const totalBeats = beats.slice(0, -1).reduce((sum, width) => sum + width, 0);
+	let roleElapsed = 0;
+	elements.letters.forEach((letter, index) => {
+		letter.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)" }], {
+			duration: letterDuration * 1000,
+			delay: (subtitleDelay + roleElapsed) * 1000,
+			easing: "ease-out",
+			fill: "backwards",
+		});
+		roleElapsed +=
+			((timings.subtitleDuration - letterDuration) * beats[index]) / Math.max(1, totalBeats);
+	});
 
-	const actionsDelay =
-		subtitleDelay +
-		(subtitleLines.length ? timings.subtitleDuration : 0) +
-		timings.afterSubtitleDelay;
+	const actionsDelay = subtitleDelay + timings.subtitleDuration + timings.afterSubtitleDelay;
 	const featuredCardDelay = actionsDelay + timings.heroImagesDuration;
 
 	if (featuredCard instanceof HTMLElement) {
@@ -282,10 +208,14 @@ function runHeroMotionSequence(elements: HeroElements): void {
 	}
 
 	if (imageClusters.length) {
-		animate(
+		void animate(
 			imageClusters,
 			{ clipPath: ["inset(0 0 100% 0)", "inset(0 0 0 0)"] },
 			{ duration: timings.heroImagesDuration, ease: "easeOut", delay: actionsDelay },
+		).finished.then(() =>
+			imageClusters.forEach((cluster) => {
+				cluster.style.willChange = "";
+			}),
 		);
 	}
 
@@ -300,8 +230,6 @@ function runHeroMotionSequence(elements: HeroElements): void {
 			).finished.then(() => undefined),
 		);
 	}
-
-	clearWillChangeAfterTitle(lineControls, elements);
 
 	if (footerAnimations.length && footerNote instanceof HTMLElement) {
 		const note = footerNote;
@@ -329,7 +257,7 @@ function runHeroTitleAnimation(): void {
 		return;
 	}
 
-	runHeroMotionSequence(elements);
+	runHeroMotionSequence(hero, elements);
 }
 
 document.addEventListener("astro:page-load", runHeroTitleAnimation);

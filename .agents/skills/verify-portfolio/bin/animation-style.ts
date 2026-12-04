@@ -4,6 +4,7 @@ export type StyleSnap = {
 	opacity: string;
 	clipPath: string;
 	transform: string;
+	strokeDashoffset: string;
 };
 
 function parseInset(clipPath: string): string[] | undefined {
@@ -118,7 +119,11 @@ function translateYOk(transform: string, expect: NonNullable<NodeAssert["transla
 	return true;
 }
 
-export function snapRevealed(snap: StyleSnap, how: "clip" | "opacity"): boolean {
+export function snapRevealed(snap: StyleSnap, how: "clip" | "opacity" | "dashoffset"): boolean {
+	if (how === "dashoffset") {
+		return Number.parseFloat(snap.strokeDashoffset) <= 0.05;
+	}
+
 	if (how === "clip") {
 		return clipOk(snap.clipPath, "revealed");
 	}
@@ -132,6 +137,18 @@ export function assertSnap(
 	snap: StyleSnap,
 	expect: NodeAssert,
 ): void {
+	if (expect.dashoffset !== undefined) {
+		const offset = Number.parseFloat(snap.strokeDashoffset);
+		if (
+			!Number.isFinite(offset) ||
+			(expect.dashoffset === "hidden" ? offset < 0.95 : offset > 0.05)
+		) {
+			throw new Error(
+				`${selector}[${index}] dashoffset expected ${expect.dashoffset}, got ${snap.strokeDashoffset}`,
+			);
+		}
+	}
+
 	if (expect.opacity !== undefined && !opacityOk(snap.opacity, expect.opacity)) {
 		throw new Error(
 			`${selector}[${index}] opacity expected ${expect.opacity}, got ${snap.opacity}`,

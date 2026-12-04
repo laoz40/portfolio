@@ -334,6 +334,7 @@ async function launch(): Promise<void> {
 		["astro", "dev", "--host", defaultHost, "--port", String(defaultPort)],
 		{
 			cwd: repoRoot,
+			env: { ...process.env, ASTRO_DEV_BACKGROUND: "1" },
 			detached: true,
 			stdio: "ignore",
 		},
