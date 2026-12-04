@@ -1,9 +1,8 @@
 export const heroTimings = {
-	titleDuration: 0.2,
-	titleGap: 0.1,
-	afterTitleDelay: 0.5,
-	subtitleDuration: 0.1,
-	afterSubtitleDelay: 0.3,
+	titleDuration: 1.65,
+	afterTitleDelay: 0.08,
+	subtitleDuration: 0.74,
+	afterSubtitleDelay: 0.12,
 	actionsDuration: 0.3,
 	heroImagesDuration: 0.8,
 	footerNoteDuration: 0.3,
@@ -34,10 +33,6 @@ export const aboutTimings = {
 	thankYouDuration: 0.3,
 	ctaDuration: 0.3,
 };
-
-export function sequenceDuration(count: number, duration: number, gap: number): number {
-	return count ? (count - 1) * (duration + gap) + duration : 0;
-}
 
 export const motionSlackMs = 200;
 export const observerSlackMs = 400;

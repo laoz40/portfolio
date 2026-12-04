@@ -80,6 +80,7 @@ async function installProbe(page: Page, recipe: AnimationRecipe): Promise<void> 
 					opacity: style.opacity,
 					clipPath: style.clipPath,
 					transform: style.transform,
+					strokeDashoffset: style.strokeDashoffset,
 				};
 			};
 
@@ -87,9 +88,11 @@ async function installProbe(page: Page, recipe: AnimationRecipe): Promise<void> 
 				opacity: el.style.opacity,
 				clipPath: el.style.clipPath,
 				transform: el.style.transform,
+				strokeDashoffset: el.style.strokeDashoffset,
 			});
 
 			const hasInline = (el) =>
+				el.style.strokeDashoffset !== "" ||
 				el.style.opacity !== "" ||
 				el.style.clipPath !== "" ||
 				el.style.transform !== "";
@@ -98,7 +101,7 @@ async function installProbe(page: Page, recipe: AnimationRecipe): Promise<void> 
 				const nodes = {};
 				for (const selector of selectors) {
 					document.querySelectorAll(selector).forEach((node, index) => {
-						if (node instanceof HTMLElement) {
+						if (node instanceof HTMLElement || node instanceof SVGElement) {
 							nodes[selector + "::" + index] = snapComputed(node);
 						}
 					});
@@ -113,7 +116,7 @@ async function installProbe(page: Page, recipe: AnimationRecipe): Promise<void> 
 						if (state.first[key] !== undefined) {
 							return;
 						}
-						if (!(node instanceof HTMLElement) || !hasInline(node)) {
+						if (!(node instanceof HTMLElement || node instanceof SVGElement) || !hasInline(node)) {
 							return;
 						}
 						state.first[key] = snapInline(node);
@@ -130,6 +133,10 @@ async function installProbe(page: Page, recipe: AnimationRecipe): Promise<void> 
 				}
 				state.t0 = performance.now();
 				recordFirst();
+				const computed = captureNodes();
+				for (const key in computed) {
+					if (state.first[key] === undefined) state.first[key] = computed[key];
+				}
 			};
 
 			const observer = new MutationObserver(() => {
@@ -206,7 +213,7 @@ async function readSnaps(page: Page, selector: string, fromProbe: boolean): Prom
 			}
 
 			return Array.from(document.querySelectorAll(selector)).flatMap((node) => {
-				if (!(node instanceof HTMLElement)) {
+				if (!(node instanceof HTMLElement || node instanceof SVGElement)) {
 					return [];
 				}
 
@@ -216,6 +223,7 @@ async function readSnaps(page: Page, selector: string, fromProbe: boolean): Prom
 						opacity: style.opacity,
 						clipPath: style.clipPath,
 						transform: style.transform,
+						strokeDashoffset: style.strokeDashoffset,
 					},
 				];
 			});
@@ -293,7 +301,7 @@ async function runPhase(
 function firstRevealedAt(
 	samples: ProbeSample[],
 	selector: string,
-	how: "clip" | "opacity",
+	how: "clip" | "opacity" | "dashoffset",
 ): number | undefined {
 	for (const sample of samples) {
 		const snap = sample.nodes[probeKey(selector, 0)];
