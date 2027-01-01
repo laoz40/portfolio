@@ -29,7 +29,7 @@
 	const defaultCarouselMaxWidth = 704;
 
 	const navButtonBaseClass =
-		"pointer-events-auto font-hand text-hand-title-md bg-paper border-border-soft-token shadow-paper-button hover:shadow-paper-button-hover focus-visible:shadow-paper-button-hover hover:-translate-y-carousel-btn-hover focus-visible:-translate-y-carousel-btn-hover absolute top-1/2 -translate-y-1/2 cursor-pointer border px-2.5 py-1 font-bold uppercase transition duration-200 disabled:cursor-not-allowed disabled:opacity-40 max-sm:static max-sm:translate-y-0 max-sm:rotate-0 max-sm:px-2 max-sm:py-1 max-sm:hover:-translate-y-0.5 max-sm:focus-visible:-translate-y-0.5";
+		"pointer-events-auto font-hand-bold text-hand-title-md bg-paper border-border-soft-token shadow-paper-button hover:shadow-paper-button-hover focus-visible:shadow-paper-button-hover hover:-translate-y-carousel-btn-hover focus-visible:-translate-y-carousel-btn-hover absolute top-1/2 -translate-y-1/2 cursor-pointer border px-2.5 py-1 uppercase transition duration-200 disabled:cursor-not-allowed disabled:opacity-40 max-sm:static max-sm:translate-y-0 max-sm:rotate-0 max-sm:px-2 max-sm:py-1 max-sm:hover:-translate-y-0.5 max-sm:focus-visible:-translate-y-0.5";
 
 	let currentIndex = $state(0);
 	let activePointerId: number | null = null;

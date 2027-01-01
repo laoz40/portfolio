@@ -22,7 +22,10 @@
 	.case-study-prose h1 {
 		font-family: var(--font-handwriting);
 		font-size: var(--type-hand-size-display-lg);
-		font-weight: 700;
+		font-weight: 400;
+		font-synthesis: none;
+		-webkit-text-stroke: var(--hand-bold-stroke) currentColor;
+		paint-order: stroke fill;
 		line-height: 0.95;
 		margin: 0 0 1rem 0;
 		white-space: nowrap;
@@ -32,6 +35,7 @@
 		font-family: var(--font-handwriting);
 		font-size: var(--type-hand-size-title-sm);
 		font-weight: 400;
+		font-synthesis: none;
 		color: var(--color-text-body);
 		letter-spacing: 0.01em;
 		line-height: 1;
@@ -42,7 +46,10 @@
 	.case-study-prose h3 {
 		font-family: var(--font-handwriting);
 		font-size: var(--type-hand-size-display-sm);
-		font-weight: 700;
+		font-weight: 400;
+		font-synthesis: none;
+		-webkit-text-stroke: var(--hand-bold-stroke) currentColor;
+		paint-order: stroke fill;
 		line-height: 0.95;
 		text-wrap: balance;
 		margin-bottom: 1rem;
@@ -118,6 +125,8 @@
 		box-shadow: 1px 2px 3px var(--color-shadow-soft);
 		font-size: var(--type-hand-size-body);
 		font-family: var(--font-handwriting);
+		font-weight: 400;
+		font-synthesis: none;
 		letter-spacing: 0.02em;
 		color: var(--color-text-handwriting);
 		line-height: 1.2;
@@ -137,6 +146,8 @@
 
 	.section-handwriting-list .case-study-prose li {
 		font-family: var(--font-handwriting);
+		font-weight: 400;
+		font-synthesis: none;
 		font-size: var(--type-hand-size-label);
 		color: inherit;
 		text-wrap: balance;

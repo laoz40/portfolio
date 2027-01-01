@@ -100,7 +100,10 @@ const {
 		user-select: none;
 		font-family: var(--font-handwriting);
 		font-size: var(--type-hand-size-title-md);
-		font-weight: 700;
+		font-weight: 400;
+		font-synthesis: none;
+		-webkit-text-stroke: var(--hand-bold-stroke) currentColor;
+		paint-order: stroke fill;
 		text-decoration: none;
 		transition: transform var(--button-motion-duration) var(--button-motion-easing);
 	}

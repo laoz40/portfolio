@@ -35,7 +35,7 @@ const aboutSections = await Promise.all(
 	<section
 		data-pencil-paper
 		class="about-page">
-		<h1 class="text-hand-display-md m-0 mx-auto mb-6 w-fit max-w-full text-center font-bold">
+		<h1 class="font-hand-bold text-hand-display-md m-0 mx-auto mb-6 w-fit max-w-full text-center">
 			<span class="heading-text">A little bit about me</span>
 		</h1>
 		<article
@@ -90,7 +90,10 @@ const aboutSections = await Promise.all(
 	.about-section-copy h2 {
 		font-family: var(--font-handwriting);
 		font-size: var(--type-hand-size-title-lg);
-		font-weight: 700;
+		font-weight: 400;
+		font-synthesis: none;
+		-webkit-text-stroke: var(--hand-bold-stroke) currentColor;
+		paint-order: stroke fill;
 		line-height: 1;
 		letter-spacing: 0.01em;
 		margin: 0 0 1rem 0;
