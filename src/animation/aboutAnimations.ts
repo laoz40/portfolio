@@ -1,4 +1,3 @@
-import { animate } from "motion";
 import { prefersReducedMotion } from "./motionPreferences";
 import { aboutTimings as timings } from "./timings";
 
@@ -30,17 +29,13 @@ function runAboutActionsAnimation(): void {
 	}
 
 	thankYou.style.clipPath = "inset(0 100% 0 0)";
-	thankYou.style.willChange = "clip-path";
 	cta.style.opacity = "0";
 	cta.style.transform = "translateY(-12px)";
-	cta.style.willChange = "transform, opacity";
 
 	if (!("IntersectionObserver" in window)) {
 		thankYou.style.clipPath = "inset(0 0 0 0)";
-		thankYou.style.willChange = "";
 		cta.style.opacity = "1";
 		cta.style.transform = "translateY(0)";
-		cta.style.willChange = "";
 		return;
 	}
 
@@ -51,28 +46,46 @@ function runAboutActionsAnimation(): void {
 					return;
 				}
 
-				void animate(
-					thankYou,
-					{ clipPath: ["inset(0 100% 0 0)", "inset(0 0 0 0)"] },
-					{ duration: timings.thankYouDuration, ease: "easeOut" },
-				).finished.then(() => {
-					thankYou.style.willChange = "";
-				});
+				thankYou.style.willChange = "clip-path";
+				const thankYouAnimation = thankYou.animate(
+					[{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }],
+					{
+						duration: timings.thankYouDuration * 1000,
+						easing: "ease-out",
+						fill: "forwards",
+					},
+				);
+				void thankYouAnimation.finished.then(
+					() => {
+						thankYou.style.clipPath = "inset(0 0 0 0)";
+						thankYou.style.willChange = "";
+						thankYouAnimation.cancel();
+					},
+					() => undefined,
+				);
 
-				void animate(
-					cta,
+				cta.style.willChange = "transform, opacity";
+				const ctaAnimation = cta.animate(
+					[
+						{ opacity: 0, transform: "translateY(-12px)" },
+						{ opacity: 1, transform: "translateY(0px)" },
+					],
 					{
-						opacity: [0, 1],
-						transform: ["translateY(-12px)", "translateY(0px)"],
+						duration: timings.ctaDuration * 1000,
+						easing: "ease-out",
+						delay: timings.thankYouDuration * 1000,
+						fill: "forwards",
 					},
-					{
-						duration: timings.ctaDuration,
-						ease: "easeOut",
-						delay: timings.thankYouDuration,
+				);
+				void ctaAnimation.finished.then(
+					() => {
+						cta.style.opacity = "1";
+						cta.style.transform = "translateY(0px)";
+						cta.style.willChange = "";
+						ctaAnimation.cancel();
 					},
-				).finished.then(() => {
-					cta.style.willChange = "";
-				});
+					() => undefined,
+				);
 
 				observerInstance.unobserve(actions);
 			});

@@ -1,4 +1,3 @@
-import { animate } from "motion";
 import { prefersReducedMotion } from "./motionPreferences";
 import { projectsTimings as timings } from "./timings";
 
@@ -50,29 +49,51 @@ function runProjectsAnimations(): void {
 	}
 
 	cards.forEach((card, index) => {
-		void animate(
-			card,
+		const animation = card.animate(
+			[
+				{ transform: "translateY(-18px)", opacity: 0 },
+				{ transform: "translateY(0px)", opacity: 1 },
+			],
 			{
-				transform: ["translateY(-18px)", "translateY(0px)"],
-				opacity: [0, 1],
+				duration: timings.cardDuration * 1000,
+				easing: "ease-out",
+				delay: index * timings.cardStagger * 1000,
+				fill: "forwards",
 			},
-			{ duration: timings.cardDuration, ease: "easeOut", delay: index * timings.cardStagger },
-		).finished.then(() => {
-			card.style.willChange = "";
-		});
+		);
+		void animation.finished.then(
+			() => {
+				card.style.transform = "translateY(0px)";
+				card.style.opacity = "1";
+				card.style.willChange = "";
+				animation.cancel();
+			},
+			() => undefined,
+		);
 	});
 
 	if (cta instanceof HTMLElement) {
-		void animate(
-			cta,
+		const animation = cta.animate(
+			[
+				{ transform: "translateY(-14px)", opacity: 0 },
+				{ transform: "translateY(0px)", opacity: 1 },
+			],
 			{
-				transform: ["translateY(-14px)", "translateY(0px)"],
-				opacity: [0, 1],
+				duration: timings.ctaDuration * 1000,
+				easing: "ease-in",
+				delay: cards.length * timings.cardStagger * 1000,
+				fill: "forwards",
 			},
-			{ duration: timings.ctaDuration, ease: "easeIn", delay: cards.length * timings.cardStagger },
-		).finished.then(() => {
-			cta.style.willChange = "";
-		});
+		);
+		void animation.finished.then(
+			() => {
+				cta.style.transform = "translateY(0px)";
+				cta.style.opacity = "1";
+				cta.style.willChange = "";
+				animation.cancel();
+			},
+			() => undefined,
+		);
 	}
 }
 

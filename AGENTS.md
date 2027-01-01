@@ -12,7 +12,7 @@ This is portfolio website. Main aesthetic is scrapbook style (paper texture back
 - MDX content collections for projects (`src/content/projects/<slug>/index.mdx`) with colocated images.
   - Frontmatter holds metadata only (`title`, `subtitle`, `description`, `seoTitle`, `seoDescription`, `coverImage`, `coverAlt`, `order`, `featured`).
   - Pages are composed directly in MDX using reusable Astro components (`CaseStudySection`, `TapedImage`, `YouTubeEmbed`, `ProjectCarousel`, `InlineImage`, `InlineGallery`, `ProjectBadges`, `ProjectLinks`) rendered through `src/pages/projects/[slug].astro` and `src/layouts/ProjectLayout.astro`.
-  - Keep client-side JS minimal: use Svelte only for genuinely interactive pieces (e.g. `SiteNav`, `Sidebar`, `SectionCarouselMedia`, `ScrollUpButton`).
+  - Keep client-side JS minimal: use Svelte only for genuinely interactive pieces (e.g. `SiteNav`, `Sidebar`, `SectionCarouselMedia`).
 - pnpm
 
 ## File/Change Hygiene

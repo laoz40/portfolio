@@ -31,6 +31,7 @@
 
 	export let home: Props["home"] = false;
 
+	let isHome = home;
 	let isScrolled = false;
 	let isMenuOpen = false;
 	let linksHeight = 0;
@@ -53,21 +54,38 @@
 		handleMediaChange(desktopMedia);
 		desktopMedia.addEventListener("change", handleMediaChange);
 
-		const sentinel = document.querySelector("[data-nav-sentinel]");
 		let observer: IntersectionObserver | null = null;
-		if (sentinel && "IntersectionObserver" in window) {
-			observer = new IntersectionObserver(([entry]) => {
-				if (entry) {
-					isScrolled = !entry.isIntersecting;
-				}
-			});
-			observer.observe(sentinel);
-		} else {
-			isScrolled = window.scrollY > 16;
-		}
+		const observeSentinel = (): void => {
+			observer?.disconnect();
+			observer = null;
+
+			const sentinel = document.querySelector("[data-nav-sentinel]");
+			if (sentinel && "IntersectionObserver" in window) {
+				observer = new IntersectionObserver(([entry]) => {
+					if (entry) {
+						isScrolled = !entry.isIntersecting;
+					}
+				});
+				observer.observe(sentinel);
+			} else {
+				isScrolled = window.scrollY > 16;
+			}
+		};
+
+		const syncRouteState = (): void => {
+			isHome = window.location.pathname === "/" || window.location.pathname === "";
+			isMenuOpen = false;
+			observeSentinel();
+		};
+
+		observeSentinel();
+		document.addEventListener("astro:after-swap", syncRouteState);
+		document.addEventListener("astro:page-load", syncRouteState);
 
 		return () => {
 			desktopMedia.removeEventListener("change", handleMediaChange);
+			document.removeEventListener("astro:after-swap", syncRouteState);
+			document.removeEventListener("astro:page-load", syncRouteState);
 			observer?.disconnect();
 		};
 	});
@@ -77,7 +95,7 @@
 	class="max-nav:grid max-nav:gap-0 max-nav:py-1 fixed inset-x-0 top-0 isolate z-50 flex items-center justify-between gap-4 px-(--page-gutter)"
 	class:is-scrolled={isScrolled}
 	class:is-open={isMenuOpen}
-	class:nav-fade-in={home}
+	class:nav-fade-in={isHome}
 	style={linksHeight > 0 ? `--nav-links-height: ${linksHeight}px;` : undefined}>
 	<div
 		class="nav-sheet pointer-events-none absolute inset-x-0 top-0 bottom-[0.55rem] z-0"

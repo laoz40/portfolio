@@ -1,4 +1,3 @@
-import { animate } from "motion";
 import { prefersReducedMotion } from "./motionPreferences";
 import { footerTimings as timings } from "./timings";
 
@@ -61,7 +60,6 @@ function runFooterRevealAnimation(): void {
 
 	revealItems.forEach((item) => {
 		item.style.clipPath = "inset(0 100% 0 0)";
-		item.style.willChange = "clip-path";
 	});
 
 	if (!("IntersectionObserver" in window)) {
@@ -76,20 +74,25 @@ function runFooterRevealAnimation(): void {
 					return;
 				}
 
-				const controls = animate(
-					revealItems,
-					{ clipPath: ["inset(0 100% 0 0)", "inset(0 0 0 0)"] },
-					{
-						duration: timings.revealDuration,
-						ease: "easeOut",
-						delay: (index) => index * timings.revealStagger,
-					},
-				);
-
-				void controls.finished.then(() => {
-					revealItems.forEach((item) => {
-						item.style.willChange = "";
-					});
+				revealItems.forEach((item, index) => {
+					item.style.willChange = "clip-path";
+					const animation = item.animate(
+						[{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }],
+						{
+							duration: timings.revealDuration * 1000,
+							easing: "ease-out",
+							delay: index * timings.revealStagger * 1000,
+							fill: "forwards",
+						},
+					);
+					void animation.finished.then(
+						() => {
+							item.style.clipPath = "inset(0 0 0 0)";
+							item.style.willChange = "";
+							animation.cancel();
+						},
+						() => undefined,
+					);
 				});
 
 				observer.disconnect();
