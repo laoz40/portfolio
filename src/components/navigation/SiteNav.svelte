@@ -70,7 +70,7 @@
 		class="nav-sheet pointer-events-none absolute inset-x-0 top-0 bottom-[0.55rem] z-0"
 		aria-hidden="true">
 		<div class="nav-paper absolute inset-0"></div>
-		<div class="nav-grain absolute inset-0"></div>
+		<div class="nav-grain bg-paper-grain absolute inset-0"></div>
 	</div>
 
 	<div class="nav-brand relative z-1 flex">
@@ -169,8 +169,6 @@
 
 	.nav-grain {
 		clip-path: var(--nav-paper-clip);
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.3'/%3E%3C/svg%3E");
-		background-size: 120px 120px;
 	}
 
 	.nav-link {

@@ -259,6 +259,12 @@
 		0 0;
 }
 
+@utility bg-paper-grain {
+	background-image: url("/textures/paper-grain.webp");
+	background-repeat: repeat;
+	background-size: 128px 128px;
+}
+
 @utility taped-frame {
 	position: relative;
 
