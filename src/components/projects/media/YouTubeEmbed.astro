@@ -5,8 +5,9 @@ interface Props {
 }
 
 const { videoId, title = "YouTube video" } = Astro.props;
-const posterUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+const encodedVideoId = encodeURIComponent(videoId);
+const posterUrl = `https://i.ytimg.com/vi/${encodedVideoId}/hqdefault.jpg`;
+const watchUrl = `https://www.youtube.com/watch?v=${encodedVideoId}`;
 ---
 
 <div
@@ -25,7 +26,7 @@ const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}
 			<img
 				class="block size-full object-cover"
 				src={posterUrl}
-				alt={title}
+				alt=""
 				width="480"
 				height="360"
 				loading="lazy"
@@ -61,7 +62,13 @@ const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}
 			facade.dataset.bound = "true";
 
 			facade.addEventListener("click", (event) => {
-				if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+				if (
+					event.metaKey ||
+					event.ctrlKey ||
+					event.shiftKey ||
+					event.altKey ||
+					event.button !== 0
+				) {
 					return;
 				}
 
