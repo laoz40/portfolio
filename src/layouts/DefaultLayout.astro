@@ -8,6 +8,7 @@ import { ClientRouter, slide } from "astro:transitions";
 import "../styles/global.css";
 import Analytics from "@vercel/analytics/astro";
 import fallbackOgImage from "../assets/home/me.webp";
+import jetbrainsMonoWoff2 from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 
 type SeoProps = {
 	title: string;
@@ -87,6 +88,13 @@ const resolvedOgImageAlt = ogImageAlt ?? "Portrait of Leo Zhou";
 		<link
 			rel="preload"
 			href="/fonts/LeoHandwriting-Regular.woff2"
+			as="font"
+			type="font/woff2"
+			crossorigin
+		/>
+		<link
+			rel="preload"
+			href={jetbrainsMonoWoff2}
 			as="font"
 			type="font/woff2"
 			crossorigin
