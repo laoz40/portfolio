@@ -139,8 +139,14 @@ const lines = [
 	text {
 		font-family: var(--font-handwriting);
 		font-size: 100px;
-		font-weight: 700;
+		font-weight: 400;
+		font-synthesis: none;
 		fill: currentColor;
+		stroke: currentColor;
+		stroke-width: 3.6;
+		stroke-linejoin: round;
+		stroke-linecap: round;
+		paint-order: stroke fill;
 	}
 	@media (width < 820px) {
 		.hero-title-line {
@@ -148,10 +154,6 @@ const lines = [
 		}
 		.hero-title-text {
 			width: var(--word-width);
-		}
-		text {
-			font-weight: 400;
-			font-synthesis: none;
 		}
 	}
 	@media (max-width: 520px) {

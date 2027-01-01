@@ -33,6 +33,7 @@
 
 	let isScrolled = false;
 	let isMenuOpen = false;
+	let linksHeight = 0;
 
 	function syncSiteNavState(): void {
 		isScrolled = window.scrollY > 16;
@@ -63,23 +64,13 @@
 	class="max-nav:grid max-nav:gap-0 max-nav:py-1 fixed inset-x-0 top-0 isolate z-50 flex items-center justify-between gap-4 px-(--page-gutter)"
 	class:is-scrolled={isScrolled}
 	class:is-open={isMenuOpen}
-	class:nav-fade-in={home}>
+	class:nav-fade-in={home}
+	style={linksHeight > 0 ? `--nav-links-height: ${linksHeight}px;` : undefined}>
 	<div
-		class="nav-grain pointer-events-none absolute inset-x-0 top-0 bottom-[0.55rem] z-0 mix-blend-multiply"
+		class="nav-sheet pointer-events-none absolute inset-x-0 top-0 bottom-[0.55rem] z-0"
 		aria-hidden="true">
-		<svg class="nav-grain-svg">
-			<filter id="nav-grain-filter">
-				<feTurbulence
-					type="fractalNoise"
-					baseFrequency="0.5"
-					numOctaves="3"
-					stitchTiles="stitch"></feTurbulence>
-			</filter>
-			<rect
-				width="100%"
-				height="100%"
-				filter="url(#nav-grain-filter)"></rect>
-		</svg>
+		<div class="nav-paper absolute inset-0"></div>
+		<div class="nav-grain absolute inset-0"></div>
 	</div>
 
 	<div class="nav-brand relative z-1 flex font-bold">
@@ -115,32 +106,27 @@
 	</button>
 
 	<div
-		id="site-nav-links"
-		class="nav-links max-nav:col-span-2 max-nav:min-h-0 max-nav:overflow-hidden max-nav:flex-col max-nav:gap-px relative z-1 flex min-w-0 items-center gap-4">
-		{#each links as link (link.href)}
-			<a
-				class="nav-link max-nav:w-full inline-block no-underline"
-				on:click={closeMenu}
-				href={link.href}
-				style={`--highlight-color: ${highlightByVariant[link.variant]};`}>
-				{link.label}
-			</a>
-		{/each}
+		class="nav-links-clip min-nav:contents max-nav:col-span-2 max-nav:overflow-hidden relative z-1">
+		<div
+			id="site-nav-links"
+			bind:clientHeight={linksHeight}
+			class="nav-links max-nav:flex-col max-nav:gap-px relative z-1 flex min-w-0 items-center gap-4">
+			{#each links as link (link.href)}
+				<a
+					class="nav-link max-nav:w-full inline-block no-underline"
+					on:click={closeMenu}
+					href={link.href}
+					style={`--highlight-color: ${highlightByVariant[link.variant]};`}>
+					{link.label}
+				</a>
+			{/each}
+		</div>
 	</div>
 </nav>
 
 <style>
-	nav::before {
-		content: "";
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0.55rem;
-		background: var(--color-surface-page);
-		border: 1px solid var(--color-border-soft);
-		border-radius: 0;
-		clip-path: polygon(
+	.nav-sheet {
+		--nav-paper-clip: polygon(
 			0 0,
 			100% 0,
 			100% 94%,
@@ -158,7 +144,6 @@
 			4% 98%,
 			0 94%
 		);
-		box-shadow: inset 0 -3px 1px var(--color-border-soft);
 		filter: drop-shadow(0 1px 2px var(--color-shadow-soft))
 			drop-shadow(0 10px 16px var(--color-shadow-medium));
 		opacity: 0;
@@ -167,50 +152,25 @@
 			opacity 220ms ease,
 			transform 220ms ease,
 			filter 220ms ease;
-		pointer-events: none;
-		z-index: 0;
 	}
 
-	nav.is-scrolled::before {
+	nav.is-scrolled .nav-sheet {
 		opacity: 1;
 		transform: translateY(0);
 	}
 
-	.nav-grain-svg {
-		display: block;
-		width: 100%;
-		height: 100%;
+	.nav-paper {
+		background: var(--color-surface-page);
+		border: 1px solid var(--color-border-soft);
+		border-radius: 0;
+		clip-path: var(--nav-paper-clip);
+		box-shadow: inset 0 -3px 1px var(--color-border-soft);
 	}
 
 	.nav-grain {
-		clip-path: polygon(
-			0 0,
-			100% 0,
-			100% 94%,
-			96% 98%,
-			91% 95%,
-			86% 99%,
-			74% 98%,
-			61% 99%,
-			54% 95%,
-			47% 98%,
-			33% 98%,
-			26% 95%,
-			18% 99%,
-			10% 95%,
-			4% 98%,
-			0 94%
-		);
-		opacity: 0;
-		transform: translateY(-0.4rem);
-		transition:
-			opacity 220ms ease,
-			transform 220ms ease;
-	}
-
-	nav.is-scrolled .nav-grain {
-		opacity: 0.3;
-		transform: translateY(0);
+		clip-path: var(--nav-paper-clip);
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.3'/%3E%3C/svg%3E");
+		background-size: 120px 120px;
 	}
 
 	.nav-link {
@@ -307,41 +267,73 @@
 	@media (width < 820px) {
 		nav {
 			grid-template-columns: 1fr auto;
-			grid-template-rows: max-content 0fr;
-			transition: grid-template-rows 260ms ease;
+			grid-template-rows: max-content auto;
+			pointer-events: none;
 		}
+		.nav-brand,
+		.menu-toggle,
 		nav.is-open {
-			grid-template-rows: max-content 1fr;
+			pointer-events: auto;
 		}
-		nav::before {
-			bottom: 0;
-			border: none;
-			clip-path: none;
-			filter: none;
-			box-shadow: 3px 5px 10px var(--color-shadow-soft);
-			transform: none;
-			transition: opacity 140ms ease 220ms;
+		.nav-sheet {
+			--nav-paper-clip: polygon(
+				0 0,
+				100% 0,
+				100% calc(100% - 5px),
+				94% calc(100% - 2px),
+				87% calc(100% - 6px),
+				79% calc(100% - 3px),
+				71% calc(100% - 1px),
+				62% calc(100% - 5px),
+				53% calc(100% - 2px),
+				44% calc(100% - 6px),
+				35% calc(100% - 3px),
+				26% calc(100% - 1px),
+				17% calc(100% - 5px),
+				9% calc(100% - 2px),
+				3% calc(100% - 6px),
+				0 calc(100% - 4px)
+			);
+			bottom: -0.35rem;
+			filter: drop-shadow(3px 5px 6px var(--color-shadow-soft));
+			transform: translate3d(0, calc(-1 * var(--nav-links-height, 12rem)), 0);
+			transition:
+				transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+				opacity 140ms ease 200ms;
+			will-change: transform, opacity;
 		}
-		nav.is-scrolled::before,
-		nav.is-open::before {
+		nav.is-scrolled .nav-sheet {
 			opacity: 1;
-			transition-delay: 0s;
+			transform: translate3d(0, calc(-1 * var(--nav-links-height, 12rem)), 0);
+			transition:
+				transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+				opacity 140ms ease 0s;
 		}
-		.nav-grain {
-			bottom: 0;
-			clip-path: none;
+		nav.is-open .nav-sheet {
+			opacity: 1;
+			transform: translate3d(0, 0, 0);
+			transition:
+				transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+				opacity 100ms ease 0s;
 		}
-		nav.is-open .nav-grain {
-			opacity: 0.3;
-			transform: none;
+		.nav-paper {
+			border: none;
+			box-shadow: none;
 		}
 		.nav-links {
+			transform: translate3d(0, -100%, 0);
 			visibility: hidden;
-			transition: visibility 0s 260ms;
+			transition:
+				transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+				visibility 0s 260ms;
+			will-change: transform;
 		}
 		nav.is-open .nav-links {
+			transform: translate3d(0, 0, 0);
 			visibility: visible;
-			transition-delay: 0s;
+			transition:
+				transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+				visibility 0s 0s;
 		}
 		.nav-links .nav-link {
 			flex: none;
@@ -357,8 +349,7 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		nav,
-		nav::before,
-		.nav-grain,
+		.nav-sheet,
 		.nav-links,
 		.menu-toggle path {
 			transition: none;
