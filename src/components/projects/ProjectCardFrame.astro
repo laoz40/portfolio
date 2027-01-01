@@ -13,11 +13,32 @@ const resolvedTilt = tilt ?? (variant === "featured" ? "-0.35deg" : "0deg");
 ---
 
 <div
+	data-paper-card
 	class:list={[
-		"taped-frame taped-frame-flush bg-paper shadow-paper-rest group-hover:shadow-paper-hover group-focus-within:shadow-paper-hover border-border-soft-token transition-lift flex w-full rotate-(--card-tilt) flex-col border p-3.5 duration-200 ease-out group-focus-within:-translate-y-1 group-hover:-translate-y-1 max-sm:rotate-0",
-		variant === "grid" ? "max-md:p-4" : undefined,
+		"paper-card-frame taped-frame taped-frame-flush relative flex w-full rotate-(--card-tilt) flex-col max-sm:rotate-0",
 		className,
 	]}
 	style={{ "--card-tilt": resolvedTilt }}>
-	<slot />
+	<div
+		data-paper-shadow
+		aria-hidden="true"
+		class="paper-card-shadow pointer-events-none absolute">
+	</div>
+	<div
+		data-paper-sheet
+		class:list={[
+			"paper-card-sheet bg-paper shadow-paper-rest border-border-soft-token group-focus-visible:shadow-paper-hover relative flex w-full flex-col border p-3.5",
+			variant === "grid" ? "max-md:p-4" : undefined,
+		]}>
+		<slot />
+		<div
+			data-paper-sheen
+			aria-hidden="true"
+			class="paper-card-sheen pointer-events-none absolute inset-0">
+		</div>
+	</div>
 </div>
+
+<script>
+	import "../../animation/projectCardHover.ts";
+</script>
