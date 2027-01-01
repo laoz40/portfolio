@@ -73,9 +73,9 @@
 		<div class="nav-grain absolute inset-0"></div>
 	</div>
 
-	<div class="nav-brand relative z-1 flex font-bold">
+	<div class="nav-brand relative z-1 flex">
 		<a
-			class="nav-link selectable inline-block no-underline"
+			class="nav-link font-hand-bold selectable inline-block no-underline"
 			on:click={closeMenu}
 			href="/"
 			style={`--highlight-color: ${highlightByVariant.lime};`}>
@@ -177,6 +177,8 @@
 		position: relative;
 		display: inline-block;
 		font-family: var(--font-handwriting);
+		font-weight: 400;
+		font-synthesis: none;
 		font-size: var(--type-hand-size-title-md);
 		line-height: 1.1;
 		--highlight-top: 0.4em;

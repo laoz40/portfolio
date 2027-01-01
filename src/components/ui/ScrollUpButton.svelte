@@ -54,6 +54,8 @@
 		);
 		color: var(--color-text-handwriting);
 		font-family: var(--font-handwriting);
+		font-weight: 400;
+		font-synthesis: none;
 		font-size: var(--type-hand-size-body);
 		letter-spacing: 0.02em;
 		line-height: 1;

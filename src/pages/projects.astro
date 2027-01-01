@@ -16,7 +16,7 @@ const projects = (await getCollection("projects")).sort((a, b) => a.data.order -
 	<section
 		data-pencil-paper
 		class="projects-page">
-		<h1 class="text-hand-display-md mx-auto mb-10 w-fit text-center font-bold">
+		<h1 class="font-hand-bold text-hand-display-md mx-auto mb-10 w-fit text-center">
 			<span class="heading-text projects-heading-reveal inline-block">My projects</span>
 		</h1>
 		<div
@@ -54,10 +54,10 @@ const projects = (await getCollection("projects")).sort((a, b) => a.data.order -
 											<HighlightText
 												tag="h2"
 												variant="yellow"
-												class="project-title-highlight font-hand text-hand-title-md text-handwriting m-0 leading-[0.5] font-bold [--highlight-bottom:-0.1em] [--highlight-color:var(--color-highlight-yellow-strong)] [--highlight-left:-0.04em] [--highlight-right:-0.03em] [--highlight-top:-0.1em]">
+												class="project-title-highlight font-hand-bold text-hand-title-md text-handwriting m-0 leading-[0.5] [--highlight-bottom:-0.1em] [--highlight-color:var(--color-highlight-yellow-strong)] [--highlight-left:-0.04em] [--highlight-right:-0.03em] [--highlight-top:-0.1em]">
 												{data.title}
 											</HighlightText>
-											<span class="project-subtitle font-hand text-muted text-[length:var(--type-hand-size-label)] leading-none font-bold tracking-[0.02em]">
+											<span class="project-subtitle font-hand-bold text-muted text-[length:var(--type-hand-size-label)] leading-none tracking-[0.02em]">
 												{data.subtitle}
 											</span>
 										</div>
