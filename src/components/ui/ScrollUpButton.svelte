@@ -40,7 +40,10 @@
 	class:is-visible={isVisible}
 	on:click={scrollToTop}
 	aria-label="Scroll back to top">
-	SCROLL UP
+	<span
+		class="bg-paper-grain pointer-events-none absolute inset-0"
+		aria-hidden="true"></span>
+	<span class="relative">SCROLL UP</span>
 </button>
 
 <style>
@@ -77,20 +80,6 @@
 			transform 200ms ease,
 			box-shadow 200ms ease,
 			visibility 180ms ease;
-	}
-
-	.scroll-up::before {
-		content: "";
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-		background: repeating-linear-gradient(
-			-12deg,
-			transparent 0,
-			transparent 6px,
-			rgb(from var(--color-text-strong) r g b / 0.025) 6px,
-			rgb(from var(--color-text-strong) r g b / 0.025) 7px
-		);
 	}
 
 	.scroll-up.is-visible {
