@@ -40,7 +40,11 @@ const projects = (await getCollection("projects")).sort((a, b) => a.data.order -
 										class="preview-image block h-full w-full object-contain"
 										src={data.coverImage}
 										alt={data.coverAlt}
-										loading="lazy"
+										widths={[400, 640, 800, 1200, 1400]}
+										sizes="(max-width: 900px) calc(100vw - 2rem), (min-width: 1440px) 680px, 476px"
+										quality={80}
+										loading={index < 2 ? "eager" : "lazy"}
+										fetchpriority={index === 0 ? "high" : undefined}
 										decoding="async"
 									/>
 								</div>

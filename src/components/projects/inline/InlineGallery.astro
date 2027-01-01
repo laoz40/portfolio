@@ -37,8 +37,9 @@ const inlineGalleryTilts = [
 							class="block size-full flex-1 object-cover"
 							src={item.image}
 							alt={item.alt}
-							width={item.image.width}
-							height={item.image.height}
+							widths={[360, 560, 760, 960]}
+							sizes="(max-width: 640px) calc(100vw - 2rem), (max-width: 1450px) 448px, 336px"
+							quality={80}
 							loading="lazy"
 							decoding="async"
 						/>

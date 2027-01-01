@@ -22,8 +22,9 @@ const { src, alt, caption } = Astro.props;
 			class="block size-full object-cover"
 			src={src}
 			alt={alt}
-			width={src.width}
-			height={src.height}
+			widths={[400, 640, 800, 1200]}
+			sizes="(max-width: 768px) calc(100vw - 2rem), 704px"
+			quality={80}
 			loading="lazy"
 			decoding="async"
 		/>
