@@ -6,9 +6,10 @@ interface Props {
 	src: ImageMetadata;
 	alt?: string;
 	caption?: string;
+	priority?: boolean;
 }
 
-const { src, alt, caption } = Astro.props;
+const { src, alt, caption, priority = false } = Astro.props;
 ---
 
 <figure
@@ -24,9 +25,11 @@ const { src, alt, caption } = Astro.props;
 			class="block size-full object-cover"
 			src={src}
 			alt={alt ?? ""}
-			width={src.width}
-			height={src.height}
-			loading="lazy"
+			widths={[400, 640, 800, 1200]}
+			sizes="(max-width: 768px) calc(100vw - 2rem), (max-width: 1450px) 704px, 576px"
+			quality={80}
+			loading={priority ? "eager" : "lazy"}
+			fetchpriority={priority ? "high" : undefined}
 			decoding="async"
 		/>
 	</div>

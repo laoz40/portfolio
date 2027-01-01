@@ -31,8 +31,9 @@ const isTaped = variant === "taped";
 						class="about-media-image block h-full w-full object-cover object-center"
 						src={media.image}
 						alt={media.alt}
-						width={media.image.width}
-						height={media.image.height}
+						widths={[360, 560, 760, 960]}
+						sizes="(max-width: 768px) min(calc(100vw - 2rem), 416px), 352px"
+						quality={80}
 						loading="lazy"
 						decoding="async"
 					/>
@@ -43,8 +44,9 @@ const isTaped = variant === "taped";
 				class="about-media-image block h-auto max-h-96 w-auto max-w-full object-contain max-md:max-h-88"
 				src={media.image}
 				alt={media.alt}
-				width={media.image.width}
-				height={media.image.height}
+				widths={[360, 560, 760, 960]}
+				sizes="(max-width: 768px) min(calc(100vw - 2rem), 416px), 352px"
+				quality={80}
 				loading="lazy"
 				decoding="async"
 			/>

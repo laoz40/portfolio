@@ -1,8 +1,12 @@
 <script lang="ts">
-	import type { ImageMetadata } from "astro";
-
 	type CarouselItem = {
-		image: ImageMetadata;
+		src: string;
+		srcSet: string;
+		avifSrcSet?: string;
+		sizes: string;
+		width: number;
+		height: number;
+		naturalWidth: number;
 		alt: string;
 		title?: string;
 		description?: string;
@@ -43,7 +47,7 @@
 	const maxIndex = $derived(Math.max(slideCount - 1, 0));
 	const activeIndex = $derived(Math.min(currentIndex, maxIndex));
 	const carouselMaxWidth = $derived(
-		slideCount > 0 ? Math.max(...items.map((item) => item.image.width)) : defaultCarouselMaxWidth,
+		slideCount > 0 ? Math.max(...items.map((item) => item.naturalWidth)) : defaultCarouselMaxWidth,
 	);
 	const hasMultipleSlides = $derived(slideCount > 1);
 	const slideAspectClass = $derived(aspectRatio === "16:9" ? "aspect-video" : "aspect-4/3");
@@ -194,21 +198,31 @@
 			<div
 				class="flex w-full min-w-0 translate-x-(--carousel-x) transition-transform duration-250 ease-out motion-reduce:transition-none"
 				style={`--carousel-x: ${activeIndex * -100}%;`}>
-				{#each items as item, index (item.image.src)}
+				{#each items as item, index (item.src)}
 					<div
 						class={`max-sm:bg-paper relative flex w-full min-w-full shrink-0 items-end overflow-hidden max-sm:grid max-sm:aspect-auto max-sm:grid-cols-1 max-sm:items-stretch ${slideAspectClass} ${slideBgClass}`}
 						role="group"
 						aria-label={`Slide ${index + 1} of ${slideCount}`}>
 						<div
 							class={`absolute inset-0 z-0 min-w-0 max-sm:relative max-sm:inset-auto ${mobileMediaAspectClass}`}>
-							<img
-								class={`block size-full ${imageFitClass}`}
-								src={item.image.src}
-								alt={item.alt}
-								width={item.image.width}
-								height={item.image.height}
-								loading="lazy"
-								decoding="async" />
+							<picture class="block size-full">
+								{#if item.avifSrcSet}
+									<source
+										type="image/avif"
+										srcset={item.avifSrcSet}
+										sizes={item.sizes} />
+								{/if}
+								<img
+									class={`block size-full ${imageFitClass}`}
+									src={item.src}
+									srcset={item.srcSet}
+									sizes={item.sizes}
+									alt={item.alt}
+									width={item.width}
+									height={item.height}
+									loading="lazy"
+									decoding="async" />
+							</picture>
 							<div
 								class="pointer-events-none absolute inset-0 z-1 bg-linear-to-t from-(--color-overlay-carousel-start) via-(--color-overlay-carousel-mid) via-24% to-transparent to-68% max-sm:hidden"
 								aria-hidden="true">
@@ -233,7 +247,7 @@
 			<div
 				class="absolute bottom-4 left-1/2 z-2 flex -translate-x-1/2 items-center justify-center gap-2 max-sm:static max-sm:mx-3.5 max-sm:my-2 max-sm:translate-x-0 max-sm:justify-start"
 				aria-label="Carousel slide indicators">
-				{#each items as carouselItem, dotIndex (carouselItem.image.src)}
+				{#each items as carouselItem, dotIndex (carouselItem.src)}
 					<button
 						type="button"
 						class="focus-visible:outline-accent size-3 cursor-pointer rounded-full border-0 bg-(--color-indicator-light) p-0 transition duration-200 hover:scale-110 hover:bg-(--color-indicator-light-hover) focus-visible:scale-110 focus-visible:bg-(--color-indicator-light-hover) focus-visible:outline-2 focus-visible:outline-offset-3 aria-[current=true]:scale-120 aria-[current=true]:bg-(--color-indicator-light-active) max-sm:bg-(--color-indicator-dark) max-sm:hover:bg-(--color-indicator-dark-hover) max-sm:focus-visible:bg-(--color-indicator-dark-hover) max-sm:aria-[current=true]:bg-(--color-indicator-dark-active)"
