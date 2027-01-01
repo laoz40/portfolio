@@ -5,21 +5,82 @@ interface Props {
 }
 
 const { videoId, title = "YouTube video" } = Astro.props;
-const embedUrl = `https://www.youtube.com/embed/${videoId}`;
+const posterUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 ---
 
 <div
 	class="case-study-media taped-frame pt-tape-half max-case-study:min-h-56 w-full min-w-0 self-center max-sm:min-h-36"
 	style="--tape-angle: calc(var(--section-media-tilt, 0deg) + 1.2deg);">
-	<div class="paper-frame relative aspect-video w-full min-w-0 overflow-hidden">
-		<iframe
-			class="block size-full border-0"
-			src={embedUrl}
-			title={title}
-			loading="lazy"
-			allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-			referrerpolicy="strict-origin-when-cross-origin"
-			allowfullscreen
-		></iframe>
+	<div class="paper-frame bg-media relative aspect-video w-full min-w-0 overflow-hidden">
+		<button
+			type="button"
+			class="youtube-facade group focus-visible:outline-accent relative block size-full cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:-outline-offset-2"
+			data-youtube-facade
+			data-video-id={videoId}
+			data-video-title={title}
+			aria-label={`Play video: ${title}`}>
+			<img
+				class="block size-full object-cover"
+				src={posterUrl}
+				alt={title}
+				width="480"
+				height="360"
+				loading="lazy"
+				decoding="async"
+			/>
+			<span
+				class="pointer-events-none absolute inset-0 flex items-center justify-center bg-(--color-overlay-carousel-soft) transition-colors duration-200 group-hover:bg-(--color-overlay-carousel-mid) group-focus-visible:bg-(--color-overlay-carousel-mid) motion-reduce:transition-none"
+				aria-hidden="true">
+				<span
+					class="text-on-dark shadow-paper-medium flex size-16 items-center justify-center rounded-full bg-(--color-overlay-carousel-start) transition-transform duration-200 group-hover:scale-105 group-focus-visible:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100 motion-reduce:group-focus-visible:scale-100">
+					<svg
+						class="ml-1 size-7"
+						viewBox="0 0 24 24"
+						fill="currentColor"
+						aria-hidden="true"
+						focusable="false">
+						<path d="M8 5.14v14l11-7-11-7z"></path>
+					</svg>
+				</span>
+			</span>
+		</button>
 	</div>
 </div>
+
+<script>
+	function bindYouTubeFacades(): void {
+		const facades = document.querySelectorAll<HTMLButtonElement>("[data-youtube-facade]");
+
+		facades.forEach((button) => {
+			if (button.dataset.bound === "true") {
+				return;
+			}
+			button.dataset.bound = "true";
+
+			button.addEventListener(
+				"click",
+				() => {
+					const videoId = button.dataset.videoId;
+					if (!videoId) {
+						return;
+					}
+
+					const iframe = document.createElement("iframe");
+					iframe.className = "block size-full border-0";
+					iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`;
+					iframe.title = button.dataset.videoTitle ?? "YouTube video";
+					iframe.allow =
+						"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+					iframe.referrerPolicy = "strict-origin-when-cross-origin";
+					iframe.allowFullscreen = true;
+
+					button.replaceWith(iframe);
+				},
+				{ once: true },
+			);
+		});
+	}
+
+	document.addEventListener("astro:page-load", bindYouTubeFacades);
+	bindYouTubeFacades();
+</script>
