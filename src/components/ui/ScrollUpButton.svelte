@@ -3,10 +3,6 @@
 
 	let isVisible = false;
 
-	function syncScrollUpState(): void {
-		isVisible = window.scrollY > window.innerHeight;
-	}
-
 	function prefersReducedMotion(): boolean {
 		return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	}
@@ -19,13 +15,24 @@
 	}
 
 	onMount(() => {
-		syncScrollUpState();
+		const sentinel = document.querySelector("[data-scroll-up-sentinel]");
+		if (!sentinel || !("IntersectionObserver" in window)) {
+			isVisible = window.scrollY > window.innerHeight;
+			return;
+		}
+
+		const observer = new IntersectionObserver(([entry]) => {
+			if (entry) {
+				isVisible = !entry.isIntersecting;
+			}
+		});
+		observer.observe(sentinel);
+
+		return () => {
+			observer.disconnect();
+		};
 	});
 </script>
-
-<svelte:window
-	on:scroll|passive={syncScrollUpState}
-	on:resize|passive={syncScrollUpState} />
 
 <button
 	type="button"
@@ -33,7 +40,10 @@
 	class:is-visible={isVisible}
 	on:click={scrollToTop}
 	aria-label="Scroll back to top">
-	SCROLL UP
+	<span
+		class="bg-paper-grain pointer-events-none absolute inset-0"
+		aria-hidden="true"></span>
+	<span class="relative">SCROLL UP</span>
 </button>
 
 <style>
@@ -70,20 +80,6 @@
 			transform 200ms ease,
 			box-shadow 200ms ease,
 			visibility 180ms ease;
-	}
-
-	.scroll-up::before {
-		content: "";
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-		background: repeating-linear-gradient(
-			-12deg,
-			transparent 0,
-			transparent 6px,
-			rgb(from var(--color-text-strong) r g b / 0.025) 6px,
-			rgb(from var(--color-text-strong) r g b / 0.025) 7px
-		);
 	}
 
 	.scroll-up.is-visible {

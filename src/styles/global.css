@@ -259,6 +259,20 @@
 		0 0;
 }
 
+@utility bg-paper-grain {
+	background-image: url("/textures/paper-grain.webp");
+	background-repeat: repeat;
+	background-size: 128px 128px;
+}
+
+@utility transition-lift {
+	transition-property: translate, box-shadow;
+}
+
+@utility transition-indicator {
+	transition-property: scale, background-color;
+}
+
 @utility taped-frame {
 	position: relative;
 

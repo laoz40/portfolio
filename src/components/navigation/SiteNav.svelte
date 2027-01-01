@@ -35,14 +35,6 @@
 	let isMenuOpen = false;
 	let linksHeight = 0;
 
-	function syncSiteNavState(): void {
-		isScrolled = window.scrollY > 16;
-
-		if (window.innerWidth >= 820) {
-			isMenuOpen = false;
-		}
-	}
-
 	function toggleMenu(): void {
 		isMenuOpen = !isMenuOpen;
 	}
@@ -52,13 +44,34 @@
 	}
 
 	onMount(() => {
-		syncSiteNavState();
+		const desktopMedia = window.matchMedia("(min-width: 820px)");
+		const handleMediaChange = (event: MediaQueryList | MediaQueryListEvent): void => {
+			if (event.matches) {
+				isMenuOpen = false;
+			}
+		};
+		handleMediaChange(desktopMedia);
+		desktopMedia.addEventListener("change", handleMediaChange);
+
+		const sentinel = document.querySelector("[data-nav-sentinel]");
+		let observer: IntersectionObserver | null = null;
+		if (sentinel && "IntersectionObserver" in window) {
+			observer = new IntersectionObserver(([entry]) => {
+				if (entry) {
+					isScrolled = !entry.isIntersecting;
+				}
+			});
+			observer.observe(sentinel);
+		} else {
+			isScrolled = window.scrollY > 16;
+		}
+
+		return () => {
+			desktopMedia.removeEventListener("change", handleMediaChange);
+			observer?.disconnect();
+		};
 	});
 </script>
-
-<svelte:window
-	on:scroll|passive={syncSiteNavState}
-	on:resize|passive={syncSiteNavState} />
 
 <nav
 	class="max-nav:grid max-nav:gap-0 max-nav:py-1 fixed inset-x-0 top-0 isolate z-50 flex items-center justify-between gap-4 px-(--page-gutter)"
@@ -70,7 +83,7 @@
 		class="nav-sheet pointer-events-none absolute inset-x-0 top-0 bottom-[0.55rem] z-0"
 		aria-hidden="true">
 		<div class="nav-paper absolute inset-0"></div>
-		<div class="nav-grain absolute inset-0"></div>
+		<div class="nav-grain bg-paper-grain absolute inset-0"></div>
 	</div>
 
 	<div class="nav-brand relative z-1 flex">
@@ -150,8 +163,7 @@
 		transform: translateY(-0.4rem);
 		transition:
 			opacity 220ms ease,
-			transform 220ms ease,
-			filter 220ms ease;
+			transform 220ms ease;
 	}
 
 	nav.is-scrolled .nav-sheet {
@@ -169,8 +181,6 @@
 
 	.nav-grain {
 		clip-path: var(--nav-paper-clip);
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.3'/%3E%3C/svg%3E");
-		background-size: 120px 120px;
 	}
 
 	.nav-link {
@@ -302,7 +312,6 @@
 			transition:
 				transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
 				opacity 140ms ease 200ms;
-			will-change: transform, opacity;
 		}
 		nav.is-scrolled .nav-sheet {
 			opacity: 1;
@@ -317,6 +326,7 @@
 			transition:
 				transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
 				opacity 100ms ease 0s;
+			will-change: transform, opacity;
 		}
 		.nav-paper {
 			border: none;
@@ -328,7 +338,6 @@
 			transition:
 				transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
 				visibility 0s 260ms;
-			will-change: transform;
 		}
 		nav.is-open .nav-links {
 			transform: translate3d(0, 0, 0);
@@ -336,6 +345,7 @@
 			transition:
 				transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
 				visibility 0s 0s;
+			will-change: transform;
 		}
 		.nav-links .nav-link {
 			flex: none;
@@ -355,6 +365,7 @@
 		.nav-links,
 		.menu-toggle path {
 			transition: none;
+			will-change: auto;
 		}
 		nav.nav-fade-in {
 			animation: none;
