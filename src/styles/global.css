@@ -2,7 +2,6 @@
 
 @theme inline {
 	--font-body: var(--font-sans);
-	--font-hand: var(--font-handwriting);
 	--color-page: var(--color-surface-page);
 	--color-paper: var(--color-surface-paper);
 	--color-paper-soft: var(--color-surface-paper-soft);
@@ -91,6 +90,7 @@
 	--type-hand-size-display-sm: calc(2.3rem * var(--type-hand-size-adjust));
 	--type-hand-size-display-md: calc(2.7rem * var(--type-hand-size-adjust));
 	--type-hand-size-display-lg: calc(3.35rem * var(--type-hand-size-adjust));
+	--hand-bold-stroke: 0.036em;
 
 	--color-text-handwriting: rgb(35 35 120);
 	--color-text-default: rgb(31 41 55);
@@ -197,6 +197,8 @@
 	h5,
 	h6 {
 		font-family: var(--font-handwriting);
+		font-weight: 400;
+		font-synthesis: none;
 		color: var(--color-text-handwriting);
 	}
 
@@ -211,6 +213,20 @@
 	iframe {
 		max-width: 100%;
 	}
+}
+
+@utility font-hand {
+	font-family: var(--font-handwriting);
+	font-weight: 400;
+	font-synthesis: none;
+}
+
+@utility font-hand-bold {
+	font-family: var(--font-handwriting);
+	font-weight: 400;
+	font-synthesis: none;
+	-webkit-text-stroke: var(--hand-bold-stroke) currentColor;
+	paint-order: stroke fill;
 }
 
 @utility bg-light-grid {
@@ -229,6 +245,20 @@
 		0 0,
 		0 0,
 		0 0;
+}
+
+@utility bg-paper-grain {
+	background-image: url("/textures/paper-grain.webp");
+	background-repeat: repeat;
+	background-size: 128px 128px;
+}
+
+@utility transition-lift {
+	transition-property: translate, box-shadow;
+}
+
+@utility transition-indicator {
+	transition-property: scale, background-color;
 }
 
 @utility taped-frame {

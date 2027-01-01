@@ -166,6 +166,16 @@ const resolvedOgImageAlt = ogImageAlt ?? "Portrait of Leo Zhou";
 	<body>
 		<Analytics />
 		<BgLight>
+			<div
+				data-nav-sentinel
+				aria-hidden="true"
+				class="pointer-events-none absolute top-0 left-0 h-4 w-px">
+			</div>
+			<div
+				data-scroll-up-sentinel
+				aria-hidden="true"
+				class="pointer-events-none absolute top-0 left-0 h-screen w-px">
+			</div>
 			<SiteNav
 				client:load
 				transition:persist="site-nav"

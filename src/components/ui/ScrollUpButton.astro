@@ -4,21 +4,23 @@
 	data-scroll-up
 	transition:persist="scroll-up"
 	aria-label="Scroll back to top">
-	SCROLL UP
+	<span
+		class="bg-paper-grain pointer-events-none absolute inset-0"
+		aria-hidden="true"
+	></span>
+	<span class="relative">SCROLL UP</span>
 </button>
 
 <script>
 	import { prefersReducedMotion } from "../../animation/motionPreferences";
+
+	let scrollUpObserver: IntersectionObserver | null = null;
 
 	function initScrollUpButton(): void {
 		const button = document.querySelector<HTMLButtonElement>("[data-scroll-up]");
 		if (!button) {
 			return;
 		}
-
-		const syncState = (): void => {
-			button.classList.toggle("is-visible", window.scrollY > window.innerHeight);
-		};
 
 		if (button.dataset.scrollUpBound !== "true") {
 			button.dataset.scrollUpBound = "true";
@@ -29,12 +31,23 @@
 					behavior: prefersReducedMotion() ? "auto" : "smooth",
 				});
 			});
-
-			window.addEventListener("scroll", syncState, { passive: true });
-			window.addEventListener("resize", syncState, { passive: true });
 		}
 
-		syncState();
+		scrollUpObserver?.disconnect();
+		scrollUpObserver = null;
+
+		const sentinel = document.querySelector("[data-scroll-up-sentinel]");
+		if (!sentinel || !("IntersectionObserver" in window)) {
+			button.classList.toggle("is-visible", window.scrollY > window.innerHeight);
+			return;
+		}
+
+		scrollUpObserver = new IntersectionObserver(([entry]) => {
+			if (entry) {
+				button.classList.toggle("is-visible", !entry.isIntersecting);
+			}
+		});
+		scrollUpObserver.observe(sentinel);
 	}
 
 	document.addEventListener("astro:page-load", initScrollUpButton);
@@ -59,6 +72,8 @@
 		);
 		color: var(--color-text-handwriting);
 		font-family: var(--font-handwriting);
+		font-weight: 400;
+		font-synthesis: none;
 		font-size: var(--type-hand-size-body);
 		letter-spacing: 0.02em;
 		line-height: 1;
@@ -73,20 +88,6 @@
 			transform 200ms ease,
 			box-shadow 200ms ease,
 			visibility 180ms ease;
-	}
-
-	.scroll-up::before {
-		content: "";
-		position: absolute;
-		inset: 0;
-		pointer-events: none;
-		background: repeating-linear-gradient(
-			-12deg,
-			transparent 0,
-			transparent 6px,
-			rgb(from var(--color-text-strong) r g b / 0.025) 6px,
-			rgb(from var(--color-text-strong) r g b / 0.025) 7px
-		);
 	}
 
 	.scroll-up.is-visible {
