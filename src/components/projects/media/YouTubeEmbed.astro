@@ -6,15 +6,18 @@ interface Props {
 
 const { videoId, title = "YouTube video" } = Astro.props;
 const posterUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
 ---
 
 <div
 	class="case-study-media taped-frame pt-tape-half max-case-study:min-h-56 w-full min-w-0 self-center max-sm:min-h-36"
 	style="--tape-angle: calc(var(--section-media-tilt, 0deg) + 1.2deg);">
 	<div class="paper-frame bg-media relative aspect-video w-full min-w-0 overflow-hidden">
-		<button
-			type="button"
-			class="youtube-facade group focus-visible:outline-accent relative block size-full cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:-outline-offset-2"
+		<a
+			class="youtube-facade group focus-visible:outline-accent relative block size-full cursor-pointer no-underline focus-visible:outline-2 focus-visible:-outline-offset-2"
+			href={watchUrl}
+			target="_blank"
+			rel="noreferrer"
 			data-youtube-facade
 			data-video-id={videoId}
 			data-video-title={title}
@@ -43,41 +46,44 @@ const posterUrl = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 					</svg>
 				</span>
 			</span>
-		</button>
+		</a>
 	</div>
 </div>
 
 <script>
 	function bindYouTubeFacades(): void {
-		const facades = document.querySelectorAll<HTMLButtonElement>("[data-youtube-facade]");
+		const facades = document.querySelectorAll<HTMLAnchorElement>("[data-youtube-facade]");
 
-		facades.forEach((button) => {
-			if (button.dataset.bound === "true") {
+		facades.forEach((facade) => {
+			if (facade.dataset.bound === "true") {
 				return;
 			}
-			button.dataset.bound = "true";
+			facade.dataset.bound = "true";
 
-			button.addEventListener(
-				"click",
-				() => {
-					const videoId = button.dataset.videoId;
-					if (!videoId) {
-						return;
-					}
+			facade.addEventListener("click", (event) => {
+				if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+					return;
+				}
 
-					const iframe = document.createElement("iframe");
-					iframe.className = "block size-full border-0";
-					iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`;
-					iframe.title = button.dataset.videoTitle ?? "YouTube video";
-					iframe.allow =
-						"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-					iframe.referrerPolicy = "strict-origin-when-cross-origin";
-					iframe.allowFullscreen = true;
+				const videoId = facade.dataset.videoId;
+				if (!videoId) {
+					return;
+				}
 
-					button.replaceWith(iframe);
-				},
-				{ once: true },
-			);
+				event.preventDefault();
+
+				const iframe = document.createElement("iframe");
+				iframe.className = "block size-full border-0";
+				iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0`;
+				iframe.title = facade.dataset.videoTitle ?? "YouTube video";
+				iframe.allow =
+					"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+				iframe.referrerPolicy = "strict-origin-when-cross-origin";
+				iframe.allowFullscreen = true;
+
+				facade.replaceWith(iframe);
+				iframe.focus();
+			});
 		});
 	}
 
