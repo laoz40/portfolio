@@ -26,7 +26,7 @@ Preconditions:
 - **Full pass.** Load `/` at every viewport. Run `pnpm verify:ui drive --feature home-hero`. Command exits 0. Evidence includes `home-hero-mobile.png`, `home-hero-laptop.png`, and `home-hero-desktop.png`.
 - **Desktop framing.** Inspect `home-hero-desktop.png` against the reference PNG. Portrait, dolphin, ice cream, penrose, "Stuff I use", and tool logos sit in the gutters and do not cover the title or buttons. The project card peeks at the bottom.
 - **Laptop framing.** Inspect `home-hero-laptop.png`. Same framing and peeking rules as desktop.
-- **Mobile reductions.** Inspect `home-hero-mobile.png`. Portrait remains. Sketch cluster is gone. TypeScript logo and "Stuff I use" are gone.
+- **Mobile reductions.** Inspect `home-hero-mobile.png`. Portrait remains. Sketch cluster is gone. TypeScript, React and Figma remain. Next.js and "Stuff I use" are gone.
 - **One region.** Re-check only the hero shell. Run `pnpm verify:ui drive --page / --target "#hero" --viewports desktop`. `#hero` is visible and `target-desktop.png` exists.
 
 ## Gotchas

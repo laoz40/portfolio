@@ -73,6 +73,7 @@ const lines = [
 					return (
 						<svg
 							class="hero-title-text"
+							style={`--word-width: ${width / 100}em`}
 							viewBox={`0 0 ${width} 125`}
 							aria-hidden="true"
 							focusable="false">
@@ -138,8 +139,22 @@ const lines = [
 	text {
 		font-family: var(--font-handwriting);
 		font-size: 100px;
-		font-weight: 700;
+		font-weight: 400;
+		font-synthesis: none;
 		fill: currentColor;
+		stroke: currentColor;
+		stroke-width: 3.6;
+		stroke-linejoin: round;
+		stroke-linecap: round;
+		paint-order: stroke fill;
+	}
+	@media (width < 820px) {
+		.hero-title-line {
+			gap: 0.25em;
+		}
+		.hero-title-text {
+			width: var(--word-width);
+		}
 	}
 	@media (max-width: 520px) {
 		.hero-title {

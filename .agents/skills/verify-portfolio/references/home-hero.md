@@ -59,13 +59,13 @@ A broken state: card fully off-screen, card fully on-screen with no peek, or car
 At 820px and below, some desktop-only art is intentionally hidden:
 
 - Penrose triangle hidden.
-- "Stuff I use", TypeScript, and CSS logos hidden.
+- "Stuff I use", Next.js, and CSS logos hidden.
 - Portrait moves up; hero copy gets extra top padding.
 
 At 640px and below:
 
 - Sketch cluster (dolphin, ice cream) hidden.
-- Fewer logos on the right (React, Next.js, Figma remain).
+- Fewer logos on the right (React, TypeScript, Figma remain).
 
 Verify visibility against these breakpoints, not the desktop baseline.
 
