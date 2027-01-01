@@ -60,8 +60,10 @@
 
 	onMount(() => {
 		syncSiteNavState();
+		document.addEventListener("astro:after-swap", syncRouteState);
 		document.addEventListener("astro:page-load", syncRouteState);
 		return () => {
+			document.removeEventListener("astro:after-swap", syncRouteState);
 			document.removeEventListener("astro:page-load", syncRouteState);
 		};
 	});

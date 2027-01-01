@@ -57,7 +57,7 @@ const heroDoneMs =
 	Math.round((heroCardDelay + heroTimings.featuredCardDuration) * 1000) + motionSlackMs;
 const heroCtaMs =
 	Math.round(heroTimings.featuredCtaDuration * 1000) + motionSlackMs + observerSlackMs;
-const heroAfterTitleMs = Math.round((heroTitleSeq + 0.03) * 1000);
+const heroAfterTitleMs = Math.round((heroTitleSeq + 0.06) * 1000);
 const heroAfterRolesMs = Math.round(
 	(heroSubtitleDelay + heroTimings.subtitleDuration + 0.04) * 1000,
 );
