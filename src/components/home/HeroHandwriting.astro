@@ -73,6 +73,7 @@ const lines = [
 					return (
 						<svg
 							class="hero-title-text"
+							style={`--word-width: ${width / 100}em`}
 							viewBox={`0 0 ${width} 125`}
 							aria-hidden="true"
 							focusable="false">
@@ -140,6 +141,18 @@ const lines = [
 		font-size: 100px;
 		font-weight: 700;
 		fill: currentColor;
+	}
+	@media (width < 820px) {
+		.hero-title-line {
+			gap: 0.25em;
+		}
+		.hero-title-text {
+			width: var(--word-width);
+		}
+		text {
+			font-weight: 400;
+			font-synthesis: none;
+		}
 	}
 	@media (max-width: 520px) {
 		.hero-title {

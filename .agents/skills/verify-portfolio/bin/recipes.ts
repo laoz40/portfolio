@@ -31,9 +31,13 @@ export const features: Record<string, FeatureRecipe> = {
 		page: "/",
 		screenshot: "viewport",
 		visible: ["#hero", ".hero-copy", ".hero-actions", ".hero-portrait", ".hero-logo-cluster"],
-		visibleAt: { laptop: framedArt, desktop: framedArt },
+		visibleAt: {
+			mobile: [".hero-logo-ts", ".hero-logo-react", ".hero-logo-figma"],
+			laptop: framedArt,
+			desktop: framedArt,
+		},
 		hiddenAt: {
-			mobile: [".hero-sketch-cluster", ".hero-logo-label", ".hero-logo-ts"],
+			mobile: [".hero-sketch-cluster", ".hero-logo-label", ".hero-logo-nextjs"],
 		},
 		peek: "#featured .project-card",
 		peekAt: ["laptop", "desktop"],

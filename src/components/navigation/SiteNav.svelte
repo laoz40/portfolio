@@ -37,7 +37,7 @@
 	function syncSiteNavState(): void {
 		isScrolled = window.scrollY > 16;
 
-		if (window.innerWidth > 820) {
+		if (window.innerWidth >= 820) {
 			isMenuOpen = false;
 		}
 	}
@@ -60,8 +60,9 @@
 	on:resize|passive={syncSiteNavState} />
 
 <nav
-	class="max-nav:flex-wrap max-nav:items-center max-nav:py-1 fixed inset-x-0 top-0 isolate z-50 flex items-center justify-between gap-4 px-(--page-gutter)"
+	class="max-nav:grid max-nav:gap-0 max-nav:py-1 fixed inset-x-0 top-0 isolate z-50 flex items-center justify-between gap-4 px-(--page-gutter)"
 	class:is-scrolled={isScrolled}
+	class:is-open={isMenuOpen}
 	class:nav-fade-in={home}>
 	<div
 		class="nav-grain pointer-events-none absolute inset-x-0 top-0 bottom-[0.55rem] z-0 mix-blend-multiply"
@@ -81,7 +82,7 @@
 		</svg>
 	</div>
 
-	<div class="nav-brand max-nav:flex-[1_1_auto] relative z-1 flex font-bold">
+	<div class="nav-brand relative z-1 flex font-bold">
 		<a
 			class="nav-link selectable inline-block no-underline"
 			on:click={closeMenu}
@@ -93,25 +94,29 @@
 
 	<button
 		type="button"
-		class="menu-toggle text-handwriting focus-visible:outline-accent max-nav:inline-flex max-nav:h-[3.05rem] max-nav:w-[3.05rem] min-nav:h-[2.8rem] min-nav:w-[2.8rem] hidden cursor-pointer items-center justify-center border-none bg-transparent p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2"
+		class="menu-toggle text-handwriting focus-visible:outline-accent max-nav:inline-flex max-nav:h-[3.05rem] max-nav:w-[3.05rem] min-nav:h-[2.8rem] min-nav:w-[2.8rem] z-1 hidden cursor-pointer items-center justify-center border-none bg-transparent p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2"
 		class:is-open={isMenuOpen}
 		on:click={toggleMenu}
 		aria-expanded={isMenuOpen}
 		aria-controls="site-nav-links"
 		aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}>
-		<span
-			class="menu-toggle-icon max-nav:h-[1.28rem] max-nav:w-[1.65rem] relative block h-[1.1rem] w-[1.4rem]"
+		<svg
+			class="size-7"
+			viewBox="0 0 32 32"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2.7"
+			stroke-linecap="round"
 			aria-hidden="true">
-			<span class="menu-toggle-bar bar-1"></span>
-			<span class="menu-toggle-bar bar-2"></span>
-			<span class="menu-toggle-bar bar-3"></span>
-		</span>
+			<path d="M3 7 Q13 5.7 29 6.6" />
+			<path d="M4 16 Q18 15.1 28 16.4" />
+			<path d="M3 25 Q15 25.6 29 24.3" />
+		</svg>
 	</button>
 
 	<div
 		id="site-nav-links"
-		class="nav-links max-nav:bg-page max-nav:border-border-soft-token max-nav:order-3 max-nav:hidden max-nav:w-full max-nav:flex-col max-nav:items-start max-nav:justify-start max-nav:gap-px max-nav:border max-nav:border-solid max-nav:px-0 max-nav:pt-1.5 max-nav:pb-2 min-nav:flex relative z-1 min-w-0 flex-wrap items-center justify-end gap-4"
-		class:is-open={isMenuOpen}>
+		class="nav-links max-nav:col-span-2 max-nav:min-h-0 max-nav:overflow-hidden max-nav:flex-col max-nav:gap-px relative z-1 flex min-w-0 items-center gap-4">
 		{#each links as link (link.href)}
 			<a
 				class="nav-link max-nav:w-full inline-block no-underline"
@@ -282,58 +287,64 @@
 		}
 	}
 
-	.menu-toggle-bar {
-		position: absolute;
-		left: 0;
-		display: block;
-		width: 100%;
-		height: 2px;
-		background: currentColor;
-		border-radius: 999px;
+	.menu-toggle path {
 		transform-origin: center;
 		transition:
-			transform 220ms ease,
-			opacity 140ms ease;
+			transform 200ms ease,
+			opacity 150ms ease;
 	}
-
-	.bar-1 {
-		top: 0;
-		transform: rotate(-2.5deg);
+	.menu-toggle.is-open path:first-child {
+		transform: rotate(44deg) translateY(9px);
 	}
-
-	.bar-2 {
-		top: calc(50% - 1px);
-		transform: rotate(1.8deg);
-	}
-
-	.bar-3 {
-		bottom: 0;
-		transform: rotate(-1.3deg);
-	}
-
-	.menu-toggle.is-open .bar-1 {
-		transform: translateY(0.622rem) rotate(45deg);
-	}
-
-	.menu-toggle.is-open .bar-2 {
+	.menu-toggle.is-open path:nth-child(2) {
 		opacity: 0;
-		transform: scaleX(0.2);
+		transform: scaleX(0.3);
+	}
+	.menu-toggle.is-open path:last-child {
+		transform: rotate(-44deg) translateY(-9px);
 	}
 
-	.menu-toggle.is-open .bar-3 {
-		transform: translateY(-0.622rem) rotate(-45deg);
-	}
-
-	@media (max-width: 820px) {
-		.menu-toggle-bar {
-			height: 2.5px;
+	@media (width < 820px) {
+		nav {
+			grid-template-columns: 1fr auto;
+			grid-template-rows: max-content 0fr;
+			transition: grid-template-rows 260ms ease;
 		}
-
-		.nav-links.is-open {
-			display: flex;
+		nav.is-open {
+			grid-template-rows: max-content 1fr;
 		}
-
+		nav::before {
+			bottom: 0;
+			border: none;
+			clip-path: none;
+			filter: none;
+			box-shadow: 3px 5px 10px var(--color-shadow-soft);
+			transform: none;
+			transition: opacity 140ms ease 220ms;
+		}
+		nav.is-scrolled::before,
+		nav.is-open::before {
+			opacity: 1;
+			transition-delay: 0s;
+		}
+		.nav-grain {
+			bottom: 0;
+			clip-path: none;
+		}
+		nav.is-open .nav-grain {
+			opacity: 0.3;
+			transform: none;
+		}
+		.nav-links {
+			visibility: hidden;
+			transition: visibility 0s 260ms;
+		}
+		nav.is-open .nav-links {
+			visibility: visible;
+			transition-delay: 0s;
+		}
 		.nav-links .nav-link {
+			flex: none;
 			width: 100%;
 			font-size: var(--type-hand-size-title-md);
 			padding: 0.82rem 0.75rem;
@@ -345,6 +356,13 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		nav,
+		nav::before,
+		.nav-grain,
+		.nav-links,
+		.menu-toggle path {
+			transition: none;
+		}
 		nav.nav-fade-in {
 			animation: none;
 			opacity: 1;
