@@ -32,10 +32,8 @@ type CardState = {
 };
 
 const STRIP_COUNT = 10;
-const CORNER_BEND_DEG = 56;
-const CENTER_BEND_DEG = 40;
-const TOP_DEADZONE_END = 0.42;
-const BOTTOM_FULL_AT = 0.92;
+const CORNER_BEND_DEG = 48;
+const CENTER_BEND_DEG = 38;
 const CLIP_OUTSET_PX = 28;
 const SEAM_OVERLAP_PX = 2.5;
 const STRIP_OVERLAP_PX = 1.5;
@@ -43,9 +41,9 @@ const TRACK_SPEED = 11.5;
 const RETURN_SPEED = 7.5;
 const SETTLE_EPSILON = 0.0015;
 
-// Progressive bend weights: gentle near the crease, stronger curl toward the free edge.
+// Progressive bend weights: gentle near the tape crease, stronger curl toward the free edge.
 const STRIP_WEIGHTS = (() => {
-	const raw = Array.from({ length: STRIP_COUNT }, (_, i) => Math.pow(i + 1, 1.3));
+	const raw = Array.from({ length: STRIP_COUNT }, (_, i) => Math.pow(i + 1, 1.2));
 	const total = raw.reduce((sum, w) => sum + w, 0);
 	return raw.map((w) => w / total);
 })();
@@ -164,10 +162,10 @@ function applyShadowState(shadow: HTMLElement | null, u: number, bendAmount: num
 	if (!shadow) {
 		return;
 	}
-	const shadowX = 50 + u * 36;
-	const shadowY = 56 + 22 * bendAmount;
+	const shadowX = 50 + u * 34;
+	const shadowY = 48 + 26 * bendAmount;
 	const shadowShiftX = u * 18 * bendAmount;
-	const shadowShiftY = (8 + 16 * bendAmount) * bendAmount;
+	const shadowShiftY = (6 + 16 * bendAmount) * bendAmount;
 	const shadowScaleX = 0.94 + 0.12 * bendAmount;
 	const shadowScaleY = 0.9 + 0.22 * bendAmount;
 	const shadowBlur = 8 + 16 * bendAmount;
@@ -183,7 +181,13 @@ function applyShadowState(shadow: HTMLElement | null, u: number, bendAmount: num
 function applyPaperState(state: CardState): void {
 	const { frame, sheet, shadow, stage, width, height, currentNx, currentNy, currentActive } = state;
 
-	const verticalActivation = smoothstep(TOP_DEADZONE_END, BOTTOM_FULL_AT, currentNy);
+	const u = clamp(currentNx, -1, 1);
+
+	// Keep the top 2/3 responsive while tapering gently right over the top-center tape attachment.
+	const tapeProximity =
+		(1 - smoothstep(0, 0.24, currentNy)) * (1 - smoothstep(0.14, 0.58, Math.abs(u)));
+	const verticalActivation =
+		(0.68 + 0.32 * smoothstep(0.08, 0.85, currentNy)) * (1 - 0.55 * tapeProximity);
 	const bendAmount = currentActive * verticalActivation;
 
 	if (bendAmount <= SETTLE_EPSILON || width <= 0 || height <= 0) {
@@ -197,10 +201,11 @@ function applyPaperState(state: CardState): void {
 	}
 
 	// Compute bend-line endpoints at x = 0 and x = width.
-	// Top ~48% of the card is strictly above the bend line for all pointer positions.
-	const u = clamp(currentNx, -1, 1);
-	const yLeft = (u >= 0 ? 0.52 + 0.53 * u : 0.52 + 0.04 * u) * height;
-	const yRight = (u >= 0 ? 0.52 - 0.04 * u : 0.52 - 0.53 * u) * height;
+	// Starts below the top-center tape (~16%-26% height) so the bend travels across the card
+	// while keeping the tape and immediate attachment area completely stationary.
+	const baseY = 0.16 + 0.1 * currentNy;
+	const yLeft = (u >= 0 ? baseY + 0.42 * u : baseY + 0.06 * u) * height;
+	const yRight = (u >= 0 ? baseY - 0.06 * u : baseY - 0.42 * u) * height;
 
 	const alphaRad = Math.atan2(yRight - yLeft, width);
 	const alphaDeg = (alphaRad * 180) / Math.PI;
@@ -227,7 +232,7 @@ function applyPaperState(state: CardState): void {
 
 	frame.style.zIndex = "10";
 	stage.style.display = "block";
-	stage.style.perspectiveOrigin = `${(50 + u * 22).toFixed(1)}% 92%`;
+	stage.style.perspectiveOrigin = `${(50 + u * 20).toFixed(1)}% ${(70 + 20 * currentNy).toFixed(1)}%`;
 
 	rig.root.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) rotateZ(${alphaDeg.toFixed(3)}deg)`;
 

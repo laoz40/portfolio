@@ -294,7 +294,7 @@
 }
 
 @utility paper-card-shadow {
-	inset: 44% -22px -34px -22px;
+	inset: 18% -22px -34px -22px;
 	z-index: 0;
 	opacity: 0;
 	filter: blur(var(--shadow-blur, 14px));
