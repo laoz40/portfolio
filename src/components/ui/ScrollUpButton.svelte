@@ -3,10 +3,6 @@
 
 	let isVisible = false;
 
-	function syncScrollUpState(): void {
-		isVisible = window.scrollY > window.innerHeight;
-	}
-
 	function prefersReducedMotion(): boolean {
 		return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 	}
@@ -19,13 +15,24 @@
 	}
 
 	onMount(() => {
-		syncScrollUpState();
+		const sentinel = document.querySelector("[data-scroll-up-sentinel]");
+		if (!sentinel || !("IntersectionObserver" in window)) {
+			isVisible = window.scrollY > window.innerHeight;
+			return;
+		}
+
+		const observer = new IntersectionObserver(([entry]) => {
+			if (entry) {
+				isVisible = !entry.isIntersecting;
+			}
+		});
+		observer.observe(sentinel);
+
+		return () => {
+			observer.disconnect();
+		};
 	});
 </script>
-
-<svelte:window
-	on:scroll|passive={syncScrollUpState}
-	on:resize|passive={syncScrollUpState} />
 
 <button
 	type="button"

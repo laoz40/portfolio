@@ -11,7 +11,7 @@
 	</div>
 	<pencil-trail
 		aria-hidden="true"
-		class="pointer-events-none absolute inset-0 overflow-hidden"
+		class="pointer-events-none fixed inset-0 overflow-hidden"
 	></pencil-trail>
 	<slot />
 </div>
@@ -20,58 +20,85 @@
 	class PencilTrail extends HTMLElement {
 		connectedCallback() {
 			const lifetime = new AbortController();
-			this.cleanup = () => lifetime.abort();
 			const motion = matchMedia("(any-pointer: fine) and (prefers-reduced-motion: no-preference)");
+			let activeListeners: AbortController | undefined;
 			let previous: { x: number; y: number; time: number } | undefined;
 
 			const reset = () => {
 				previous = undefined;
 				this.replaceChildren();
 			};
-			const options = { signal: lifetime.signal };
-			motion.addEventListener("change", reset, options);
-			window.addEventListener("blur", reset, options);
-			window.addEventListener("scroll", reset, { ...options, capture: true });
-			document.documentElement.addEventListener("pointerleave", reset, options);
-			document.addEventListener(
-				"pointermove",
-				(event) => {
-					if (
-						!motion.matches ||
-						event.pointerType !== "mouse" ||
-						event.buttons ||
-						!(event.target instanceof Element && event.target.hasAttribute("data-pencil-paper"))
-					) {
-						if (previous) reset();
-						return;
-					}
-					const { clientX: x, clientY: y, timeStamp: time } = event;
-					const start = previous;
-					previous = { x, y, time };
-					if (!start || time - start.time > 140) return;
-					const dx = x - start.x;
-					const dy = y - start.y;
-					const length = Math.hypot(dx, dy);
-					if (length < 1 || length > 32) return;
 
-					const bounds = this.getBoundingClientRect();
-					const mark = document.createElement("i");
-					mark.style.left = start.x - bounds.left + "px";
-					mark.style.top = start.y - bounds.top + "px";
-					mark.style.width = length + "px";
-					mark.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
-					this.append(mark);
-					mark.animate([{ opacity: 0.45 }, { opacity: 0 }], 300).onfinish = () => mark.remove();
-				},
-				options,
-			);
+			const detachListeners = () => {
+				activeListeners?.abort();
+				activeListeners = undefined;
+				reset();
+			};
+
+			const attachListeners = () => {
+				if (activeListeners) return;
+				activeListeners = new AbortController();
+				const options = { signal: activeListeners.signal };
+
+				window.addEventListener("blur", reset, options);
+				window.addEventListener("scroll", reset, { ...options, capture: true, passive: true });
+				document.documentElement.addEventListener("pointerleave", reset, options);
+				document.addEventListener(
+					"pointermove",
+					(event) => {
+						if (
+							event.pointerType !== "mouse" ||
+							event.buttons ||
+							!(event.target instanceof Element && event.target.hasAttribute("data-pencil-paper"))
+						) {
+							if (previous) reset();
+							return;
+						}
+						const { clientX: x, clientY: y, timeStamp: time } = event;
+						const start = previous;
+						previous = { x, y, time };
+						if (!start || time - start.time > 140) return;
+						const dx = x - start.x;
+						const dy = y - start.y;
+						const length = Math.hypot(dx, dy);
+						if (length < 1 || length > 32) return;
+
+						const mark = document.createElement("i");
+						mark.style.left = start.x + "px";
+						mark.style.top = start.y + "px";
+						mark.style.width = length + "px";
+						mark.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
+						this.append(mark);
+						mark.animate([{ opacity: 0.45 }, { opacity: 0 }], 300).onfinish = () => mark.remove();
+					},
+					options,
+				);
+			};
+
+			const syncListeners = () => {
+				if (motion.matches) {
+					attachListeners();
+				} else {
+					detachListeners();
+				}
+			};
+
+			this.cleanup = () => {
+				detachListeners();
+				lifetime.abort();
+			};
+
+			motion.addEventListener("change", syncListeners, { signal: lifetime.signal });
+			syncListeners();
 		}
 		private cleanup?: () => void;
 		disconnectedCallback() {
 			this.cleanup?.();
 		}
 	}
-	customElements.define("pencil-trail", PencilTrail);
+	if (!customElements.get("pencil-trail")) {
+		customElements.define("pencil-trail", PencilTrail);
+	}
 </script>
 
 <style>

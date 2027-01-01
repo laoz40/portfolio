@@ -35,14 +35,6 @@
 	let isMenuOpen = false;
 	let linksHeight = 0;
 
-	function syncSiteNavState(): void {
-		isScrolled = window.scrollY > 16;
-
-		if (window.innerWidth >= 820) {
-			isMenuOpen = false;
-		}
-	}
-
 	function toggleMenu(): void {
 		isMenuOpen = !isMenuOpen;
 	}
@@ -52,13 +44,34 @@
 	}
 
 	onMount(() => {
-		syncSiteNavState();
+		const desktopMedia = window.matchMedia("(min-width: 820px)");
+		const handleMediaChange = (event: MediaQueryList | MediaQueryListEvent): void => {
+			if (event.matches) {
+				isMenuOpen = false;
+			}
+		};
+		handleMediaChange(desktopMedia);
+		desktopMedia.addEventListener("change", handleMediaChange);
+
+		const sentinel = document.querySelector("[data-nav-sentinel]");
+		let observer: IntersectionObserver | null = null;
+		if (sentinel && "IntersectionObserver" in window) {
+			observer = new IntersectionObserver(([entry]) => {
+				if (entry) {
+					isScrolled = !entry.isIntersecting;
+				}
+			});
+			observer.observe(sentinel);
+		} else {
+			isScrolled = window.scrollY > 16;
+		}
+
+		return () => {
+			desktopMedia.removeEventListener("change", handleMediaChange);
+			observer?.disconnect();
+		};
 	});
 </script>
-
-<svelte:window
-	on:scroll|passive={syncSiteNavState}
-	on:resize|passive={syncSiteNavState} />
 
 <nav
 	class="max-nav:grid max-nav:gap-0 max-nav:py-1 fixed inset-x-0 top-0 isolate z-50 flex items-center justify-between gap-4 px-(--page-gutter)"
