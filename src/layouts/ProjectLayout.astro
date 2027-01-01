@@ -27,7 +27,7 @@ const { title, description, pathname, ogImage, ogImageAlt, headingSelector = "h2
 		data-pencil-paper
 		class="case-study-layout max-sidebar:grid-cols-1 mx-auto mt-4 grid w-full items-start gap-10">
 		<Sidebar
-			client:load
+			client:media="(min-width: 1142px)"
 			headingSelector={headingSelector}
 		/>
 		<article

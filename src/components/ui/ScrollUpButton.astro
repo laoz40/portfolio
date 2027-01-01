@@ -1,40 +1,45 @@
-<script lang="ts">
-	import { onMount } from "svelte";
-
-	let isVisible = false;
-
-	function syncScrollUpState(): void {
-		isVisible = window.scrollY > window.innerHeight;
-	}
-
-	function prefersReducedMotion(): boolean {
-		return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-	}
-
-	function scrollToTop(): void {
-		window.scrollTo({
-			top: 0,
-			behavior: prefersReducedMotion() ? "auto" : "smooth",
-		});
-	}
-
-	onMount(() => {
-		syncScrollUpState();
-	});
-</script>
-
-<svelte:window
-	on:scroll|passive={syncScrollUpState}
-	on:resize|passive={syncScrollUpState} />
-
 <button
 	type="button"
 	class="scroll-up"
-	class:is-visible={isVisible}
-	on:click={scrollToTop}
+	data-scroll-up
+	transition:persist="scroll-up"
 	aria-label="Scroll back to top">
 	SCROLL UP
 </button>
+
+<script>
+	import { prefersReducedMotion } from "../../animation/motionPreferences";
+
+	function initScrollUpButton(): void {
+		const button = document.querySelector<HTMLButtonElement>("[data-scroll-up]");
+		if (!button) {
+			return;
+		}
+
+		const syncState = (): void => {
+			button.classList.toggle("is-visible", window.scrollY > window.innerHeight);
+		};
+
+		if (button.dataset.scrollUpBound !== "true") {
+			button.dataset.scrollUpBound = "true";
+
+			button.addEventListener("click", () => {
+				window.scrollTo({
+					top: 0,
+					behavior: prefersReducedMotion() ? "auto" : "smooth",
+				});
+			});
+
+			window.addEventListener("scroll", syncState, { passive: true });
+			window.addEventListener("resize", syncState, { passive: true });
+		}
+
+		syncState();
+	}
+
+	document.addEventListener("astro:page-load", initScrollUpButton);
+	initScrollUpButton();
+</script>
 
 <style>
 	.scroll-up {

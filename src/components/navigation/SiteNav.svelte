@@ -31,6 +31,7 @@
 
 	export let home: Props["home"] = false;
 
+	let isHome = home;
 	let isScrolled = false;
 	let isMenuOpen = false;
 	let linksHeight = 0;
@@ -43,6 +44,12 @@
 		}
 	}
 
+	function syncRouteState(): void {
+		isHome = window.location.pathname === "/" || window.location.pathname === "";
+		isMenuOpen = false;
+		syncSiteNavState();
+	}
+
 	function toggleMenu(): void {
 		isMenuOpen = !isMenuOpen;
 	}
@@ -53,6 +60,10 @@
 
 	onMount(() => {
 		syncSiteNavState();
+		document.addEventListener("astro:page-load", syncRouteState);
+		return () => {
+			document.removeEventListener("astro:page-load", syncRouteState);
+		};
 	});
 </script>
 
@@ -64,7 +75,7 @@
 	class="max-nav:grid max-nav:gap-0 max-nav:py-1 fixed inset-x-0 top-0 isolate z-50 flex items-center justify-between gap-4 px-(--page-gutter)"
 	class:is-scrolled={isScrolled}
 	class:is-open={isMenuOpen}
-	class:nav-fade-in={home}
+	class:nav-fade-in={isHome}
 	style={linksHeight > 0 ? `--nav-links-height: ${linksHeight}px;` : undefined}>
 	<div
 		class="nav-sheet pointer-events-none absolute inset-x-0 top-0 bottom-[0.55rem] z-0"

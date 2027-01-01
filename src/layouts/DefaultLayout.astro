@@ -3,7 +3,7 @@ import type { ImageMetadata } from "astro";
 import BgLight from "../components/layout/BgLight.astro";
 import SiteNav from "../components/navigation/SiteNav.svelte";
 import SiteFooter from "../components/footer/SiteFooter.astro";
-import ScrollUpButton from "../components/ui/ScrollUpButton.svelte";
+import ScrollUpButton from "../components/ui/ScrollUpButton.astro";
 import { ClientRouter, slide } from "astro:transitions";
 import "../styles/global.css";
 import Analytics from "@vercel/analytics/astro";
@@ -160,6 +160,7 @@ const resolvedOgImageAlt = ogImageAlt ?? "Portrait of Leo Zhou";
 		<BgLight>
 			<SiteNav
 				client:load
+				transition:persist="site-nav"
 				home={home}
 			/>
 			<main
@@ -171,7 +172,7 @@ const resolvedOgImageAlt = ogImageAlt ?? "Portrait of Leo Zhou";
 				transition:animate={slide({ duration: "0.35s" })}>
 				<slot />
 			</main>
-			<ScrollUpButton client:load />
+			<ScrollUpButton />
 			<SiteFooter />
 		</BgLight>
 
