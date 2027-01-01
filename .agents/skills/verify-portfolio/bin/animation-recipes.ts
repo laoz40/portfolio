@@ -110,7 +110,7 @@ const heroHidden: NodeAssert[] = [
 	{ selector: ".hero-pen", all: true, dashoffset: "hidden" },
 	{ selector: ".hero-letter", all: true, clip: hiddenBottom },
 	{ selector: ".hero-actions", opacity: hiddenOpacity },
-	{ selector: ".hero-image-reveal", all: true, clip: hiddenBottom },
+	{ selector: ".hero-image-reveal", all: true, opacity: hiddenOpacity, translateY: { hiddenMin: 12 } },
 	{ selector: ".hero-note", clip: hiddenRight },
 	{
 		selector: ".featured-project-card-reveal",
@@ -124,7 +124,7 @@ const heroRevealed: NodeAssert[] = [
 	{ selector: ".hero-pen", all: true, dashoffset: "revealed" },
 	{ selector: ".hero-letter", all: true, clip: revealedClip },
 	{ selector: ".hero-actions", opacity: revealedOpacity },
-	{ selector: ".hero-image-reveal", all: true, clip: revealedClip },
+	{ selector: ".hero-image-reveal", all: true, opacity: revealedOpacity, translateY: { revealedMax: 4 } },
 	{ selector: ".hero-note", clip: revealedClip },
 	{
 		selector: ".featured-project-card-reveal",
@@ -157,14 +157,14 @@ const heroCardStillTranslating: NodeAssert[] = [
 const heroStillBelowTitle: NodeAssert[] = [
 	{ selector: ".hero-letter", all: true, clip: hiddenBottom },
 	{ selector: ".hero-actions", opacity: hiddenOpacity },
-	{ selector: ".hero-image-reveal", all: true, clip: hiddenBottom },
+	{ selector: ".hero-image-reveal", all: true, opacity: hiddenOpacity, translateY: { hiddenMin: 12 } },
 	{ selector: ".hero-note", clip: hiddenRight },
 	...heroCardStillOffscreen,
 ];
 
 const heroStillBelowRoles: NodeAssert[] = [
 	{ selector: ".hero-actions", opacity: hiddenOpacity },
-	{ selector: ".hero-image-reveal", all: true, clip: hiddenBottom },
+	{ selector: ".hero-image-reveal", all: true, opacity: hiddenOpacity, translateY: { hiddenMin: 12 } },
 	{ selector: ".hero-note", clip: hiddenRight },
 	...heroCardStillOffscreen,
 ];
@@ -185,7 +185,7 @@ export const animationFeatures: Record<string, AnimationRecipe> = {
 				later: { selector: ".hero-actions", reveal: "opacity" },
 			},
 			{
-				earlier: { selector: ".hero-image-reveal", reveal: "clip" },
+				earlier: { selector: ".hero-image-reveal", reveal: "opacity" },
 				later: { selector: ".featured-project-card-reveal", reveal: "opacity" },
 			},
 		],
@@ -227,7 +227,7 @@ export const animationFeatures: Record<string, AnimationRecipe> = {
 					...heroTitleRevealed,
 					{ selector: ".hero-letter", all: true, clip: revealedClip },
 					{ selector: ".hero-actions", opacity: revealedOpacity },
-					{ selector: ".hero-image-reveal", all: true, clip: revealedClip },
+					{ selector: ".hero-image-reveal", all: true, opacity: revealedOpacity, translateY: { revealedMax: 4 } },
 					{ selector: ".hero-note", clip: revealedClip },
 					...heroCardStillTranslating,
 				],

@@ -1,4 +1,3 @@
-import { animate } from "motion";
 import { prefersReducedMotion } from "./motionPreferences";
 import { contactTimings as timings } from "./timings";
 
@@ -42,33 +41,50 @@ function runContactAnimations(): void {
 	}
 
 	linkItems.forEach((item, index) => {
-		void animate(
-			item,
+		const animation = item.animate(
+			[
+				{ transform: "translateY(-14px)", opacity: 0 },
+				{ transform: "translateY(0px)", opacity: 1 },
+			],
 			{
-				transform: ["translateY(-14px)", "translateY(0px)"],
-				opacity: [0, 1],
+				duration: timings.linkDuration * 1000,
+				easing: "ease-in",
+				delay: index * timings.linkStagger * 1000,
+				fill: "forwards",
 			},
-			{
-				duration: timings.linkDuration,
-				ease: "easeIn",
-				delay: index * timings.linkStagger,
+		);
+		void animation.finished.then(
+			() => {
+				item.style.transform = "translateY(0px)";
+				item.style.opacity = "1";
+				item.style.willChange = "";
+				animation.cancel();
 			},
-		).finished.then(() => {
-			item.style.willChange = "";
-		});
+			() => undefined,
+		);
 	});
 
 	if (thanks instanceof HTMLElement) {
 		const thanksDelay =
 			(linkItems.length ? (linkItems.length - 1) * timings.linkStagger + timings.linkDuration : 0) +
 			timings.thanksDelay;
-		void animate(
-			thanks,
-			{ clipPath: ["inset(0 100% 0 0)", "inset(0 0 0 0)"] },
-			{ duration: timings.thanksDuration, ease: "easeIn", delay: thanksDelay },
-		).finished.then(() => {
-			thanks.style.willChange = "";
-		});
+		const animation = thanks.animate(
+			[{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }],
+			{
+				duration: timings.thanksDuration * 1000,
+				easing: "ease-in",
+				delay: thanksDelay * 1000,
+				fill: "forwards",
+			},
+		);
+		void animation.finished.then(
+			() => {
+				thanks.style.clipPath = "inset(0 0 0 0)";
+				thanks.style.willChange = "";
+				animation.cancel();
+			},
+			() => undefined,
+		);
 	}
 }
 
