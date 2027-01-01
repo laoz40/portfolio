@@ -33,7 +33,7 @@
 	const defaultCarouselMaxWidth = 704;
 
 	const navButtonBaseClass =
-		"pointer-events-auto font-hand-bold text-hand-title-md bg-paper border-border-soft-token shadow-paper-button hover:shadow-paper-button-hover focus-visible:shadow-paper-button-hover hover:-translate-y-carousel-btn-hover focus-visible:-translate-y-carousel-btn-hover absolute top-1/2 -translate-y-1/2 cursor-pointer border px-2.5 py-1 uppercase transition duration-200 disabled:cursor-not-allowed disabled:opacity-40 max-sm:static max-sm:translate-y-0 max-sm:rotate-0 max-sm:px-2 max-sm:py-1 max-sm:hover:-translate-y-0.5 max-sm:focus-visible:-translate-y-0.5";
+		"pointer-events-auto font-hand-bold text-hand-title-md bg-paper border-border-soft-token shadow-paper-button hover:shadow-paper-button-hover focus-visible:shadow-paper-button-hover hover:-translate-y-carousel-btn-hover focus-visible:-translate-y-carousel-btn-hover absolute top-1/2 -translate-y-1/2 cursor-pointer border px-2.5 py-1 uppercase transition-lift duration-200 disabled:cursor-not-allowed disabled:opacity-40 max-sm:static max-sm:translate-y-0 max-sm:rotate-0 max-sm:px-2 max-sm:py-1 max-sm:hover:-translate-y-0.5 max-sm:focus-visible:-translate-y-0.5";
 
 	let currentIndex = $state(0);
 	let activePointerId: number | null = null;
@@ -250,7 +250,7 @@
 				{#each items as carouselItem, dotIndex (carouselItem.src)}
 					<button
 						type="button"
-						class="focus-visible:outline-accent size-3 cursor-pointer rounded-full border-0 bg-(--color-indicator-light) p-0 transition duration-200 hover:scale-110 hover:bg-(--color-indicator-light-hover) focus-visible:scale-110 focus-visible:bg-(--color-indicator-light-hover) focus-visible:outline-2 focus-visible:outline-offset-3 aria-[current=true]:scale-120 aria-[current=true]:bg-(--color-indicator-light-active) max-sm:bg-(--color-indicator-dark) max-sm:hover:bg-(--color-indicator-dark-hover) max-sm:focus-visible:bg-(--color-indicator-dark-hover) max-sm:aria-[current=true]:bg-(--color-indicator-dark-active)"
+						class="focus-visible:outline-accent transition-indicator size-3 cursor-pointer rounded-full border-0 bg-(--color-indicator-light) p-0 duration-200 hover:scale-110 hover:bg-(--color-indicator-light-hover) focus-visible:scale-110 focus-visible:bg-(--color-indicator-light-hover) focus-visible:outline-2 focus-visible:outline-offset-3 aria-[current=true]:scale-120 aria-[current=true]:bg-(--color-indicator-light-active) max-sm:bg-(--color-indicator-dark) max-sm:hover:bg-(--color-indicator-dark-hover) max-sm:focus-visible:bg-(--color-indicator-dark-hover) max-sm:aria-[current=true]:bg-(--color-indicator-dark-active)"
 						onclick={() => goTo(dotIndex)}
 						aria-label={`Go to slide ${dotIndex + 1}: ${carouselItem.title ?? carouselItem.alt}`}
 						aria-current={dotIndex === activeIndex ? "true" : "false"}

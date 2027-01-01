@@ -240,7 +240,7 @@
 				{#each items as item (item.id)}
 					<li>
 						<a
-							class="group font-hand text-hand-label aria-[current=location]:font-hand-bold inline-flex py-1 leading-tight no-underline transition duration-200 hover:translate-x-0.5 focus-visible:translate-x-0.5"
+							class="group font-hand text-hand-label aria-[current=location]:font-hand-bold inline-flex py-1 leading-tight no-underline transition-transform duration-200 hover:translate-x-0.5 focus-visible:translate-x-0.5"
 							href={`#${item.id}`}
 							aria-current={item.id === activeId ? "location" : undefined}>
 							<span
