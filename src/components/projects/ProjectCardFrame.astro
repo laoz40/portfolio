@@ -31,11 +31,11 @@ const resolvedTilt = tilt ?? (variant === "featured" ? "-0.35deg" : "0deg");
 			variant === "grid" ? "max-md:p-4" : undefined,
 		]}>
 		<slot />
-		<div
-			data-paper-sheen
-			aria-hidden="true"
-			class="paper-card-sheen pointer-events-none absolute inset-0">
-		</div>
+	</div>
+	<div
+		data-paper-bend-stage
+		aria-hidden="true"
+		class="paper-bend-stage pointer-events-none absolute inset-0">
 	</div>
 </div>
 

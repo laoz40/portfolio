@@ -1,10 +1,23 @@
 import { prefersReducedMotion } from "./motionPreferences";
 
+type StripNodes = {
+	hinge: HTMLDivElement;
+	clip: HTMLDivElement;
+	content: HTMLDivElement;
+	shade: HTMLDivElement;
+};
+
+type BendRig = {
+	root: HTMLDivElement;
+	strips: StripNodes[];
+};
+
 type CardState = {
 	frame: HTMLElement;
 	sheet: HTMLElement;
 	shadow: HTMLElement | null;
-	sheen: HTMLElement | null;
+	stage: HTMLElement | null;
+	rig: BendRig | null;
 	width: number;
 	height: number;
 	hovering: boolean;
@@ -18,18 +31,51 @@ type CardState = {
 	lastTime: number;
 };
 
-// Target ~10px apparent lift on screen (8-12px range) while keeping tape at (50%, 0%) stationary.
-const MAX_Z_LIFT_PX = 26;
-const MAX_TILT_RAD = 0.085; // ~4.9deg safety cap for very short cards
-const PERSPECTIVE_PX = 1150;
-const TRACK_SPEED = 11;
-const RETURN_SPEED = 6.5;
-const SETTLE_EPSILON = 0.001;
+const STRIP_COUNT = 10;
+const CORNER_BEND_DEG = 56;
+const CENTER_BEND_DEG = 40;
+const TOP_DEADZONE_END = 0.42;
+const BOTTOM_FULL_AT = 0.92;
+const CLIP_OUTSET_PX = 28;
+const SEAM_OVERLAP_PX = 2.5;
+const STRIP_OVERLAP_PX = 1.5;
+const TRACK_SPEED = 11.5;
+const RETURN_SPEED = 7.5;
+const SETTLE_EPSILON = 0.0015;
+
+// Progressive bend weights: gentle near the crease, stronger curl toward the free edge.
+const STRIP_WEIGHTS = (() => {
+	const raw = Array.from({ length: STRIP_COUNT }, (_, i) => Math.pow(i + 1, 1.3));
+	const total = raw.reduce((sum, w) => sum + w, 0);
+	return raw.map((w) => w / total);
+})();
+
+// Curvature shading per strip: warm shading through the bend trough fading toward bright lifted edge.
+const STRIP_SHADE_CONFIG = Array.from({ length: STRIP_COUNT }, (_, i) => {
+	const t = (i + 0.5) / STRIP_COUNT;
+	if (t < 0.55) {
+		const strength = Math.sin((t / 0.55) * Math.PI);
+		return {
+			background: "rgb(54 43 21 / 0.095)",
+			maxOpacity: strength,
+		};
+	}
+	const highlight = Math.pow((t - 0.55) / 0.45, 1.15);
+	return {
+		background: "rgb(255 255 255 / 0.22)",
+		maxOpacity: highlight,
+	};
+});
 
 const activeCards = new Set<CardState>();
 
 function clamp(value: number, min: number, max: number): number {
 	return Math.min(max, Math.max(min, value));
+}
+
+function smoothstep(edge0: number, edge1: number, x: number): number {
+	const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+	return t * t * (3 - 2 * t);
 }
 
 function canUsePaperHover(): boolean {
@@ -39,72 +85,179 @@ function canUsePaperHover(): boolean {
 	return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 }
 
-function applyPaperState(state: CardState): void {
-	const { sheet, shadow, sheen, width, height, currentNx, currentNy, currentActive } = state;
+function sanitizeClone(node: HTMLElement): void {
+	node.removeAttribute("data-paper-sheet");
+	node.removeAttribute("id");
+	node.classList.add("paper-bend-clone");
+	node.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+	node.querySelectorAll<HTMLImageElement>("img").forEach((img) => {
+		img.loading = "eager";
+		img.decoding = "sync";
+	});
+}
 
-	if (currentActive <= SETTLE_EPSILON) {
-		sheet.style.transform = "";
-		sheet.style.willChange = "";
-		if (shadow) {
-			shadow.style.opacity = "";
-			shadow.style.transform = "";
-			shadow.style.willChange = "";
-		}
-		if (sheen) {
-			sheen.style.opacity = "";
-		}
+function ensureBendRig(state: CardState): BendRig | null {
+	if (state.rig) {
+		return state.rig;
+	}
+	if (!state.stage) {
+		return null;
+	}
+
+	const root = document.createElement("div");
+	root.className = "paper-bend-root";
+
+	const strips: StripNodes[] = [];
+	let parent: HTMLElement = root;
+
+	for (let i = 0; i < STRIP_COUNT; i += 1) {
+		const hinge = document.createElement("div");
+		hinge.className = "paper-bend-hinge";
+
+		const clip = document.createElement("div");
+		clip.className = "paper-bend-clip";
+
+		const content = document.createElement("div");
+		content.className = "paper-bend-content";
+
+		const clone = state.sheet.cloneNode(true) as HTMLElement;
+		sanitizeClone(clone);
+		content.appendChild(clone);
+
+		const shade = document.createElement("div");
+		shade.className = "paper-bend-shade";
+		shade.style.background = STRIP_SHADE_CONFIG[i].background;
+		shade.style.opacity = "0";
+
+		content.appendChild(shade);
+		clip.appendChild(content);
+		hinge.appendChild(clip);
+		parent.appendChild(hinge);
+
+		strips.push({ hinge, clip, content, shade });
+		parent = hinge;
+	}
+
+	state.stage.replaceChildren(root);
+	state.rig = { root, strips };
+	return state.rig;
+}
+
+function clearPaperState(state: CardState): void {
+	const { frame, sheet, shadow, stage } = state;
+	frame.style.zIndex = "";
+	sheet.style.clipPath = "";
+	if (stage) {
+		stage.style.display = "";
+	}
+	if (shadow) {
+		shadow.style.opacity = "";
+		shadow.style.transform = "";
+		shadow.style.willChange = "";
+		shadow.style.removeProperty("--shadow-blur");
+		shadow.style.removeProperty("--shadow-x");
+		shadow.style.removeProperty("--shadow-y");
+	}
+}
+
+function applyShadowState(shadow: HTMLElement | null, u: number, bendAmount: number): void {
+	if (!shadow) {
+		return;
+	}
+	const shadowX = 50 + u * 36;
+	const shadowY = 56 + 22 * bendAmount;
+	const shadowShiftX = u * 18 * bendAmount;
+	const shadowShiftY = (8 + 16 * bendAmount) * bendAmount;
+	const shadowScaleX = 0.94 + 0.12 * bendAmount;
+	const shadowScaleY = 0.9 + 0.22 * bendAmount;
+	const shadowBlur = 8 + 16 * bendAmount;
+
+	shadow.style.willChange = "transform, opacity";
+	shadow.style.setProperty("--shadow-x", `${shadowX.toFixed(1)}%`);
+	shadow.style.setProperty("--shadow-y", `${shadowY.toFixed(1)}%`);
+	shadow.style.setProperty("--shadow-blur", `${shadowBlur.toFixed(1)}px`);
+	shadow.style.opacity = clamp(bendAmount * 1.05, 0, 1).toFixed(3);
+	shadow.style.transform = `translate3d(${shadowShiftX.toFixed(2)}px, ${shadowShiftY.toFixed(2)}px, 0) scale(${shadowScaleX.toFixed(4)}, ${shadowScaleY.toFixed(4)})`;
+}
+
+function applyPaperState(state: CardState): void {
+	const { frame, sheet, shadow, stage, width, height, currentNx, currentNy, currentActive } = state;
+
+	const verticalActivation = smoothstep(TOP_DEADZONE_END, BOTTOM_FULL_AT, currentNy);
+	const bendAmount = currentActive * verticalActivation;
+
+	if (bendAmount <= SETTLE_EPSILON || width <= 0 || height <= 0) {
+		clearPaperState(state);
 		return;
 	}
 
-	const verticalTaper = Math.pow(clamp(currentNy, 0, 1), 1.35);
-	const absX = Math.abs(currentNx);
-
-	// Bottom-center lifts evenly across bottom; corners bias toward the nearby side
-	// while keeping the opposite side close to the desk and the top tape stationary.
-	const lxNorm = verticalTaper * (1 - 0.45 * absX * absX) * currentActive;
-	const lyNorm = currentNx * 0.45 * (0.2 + 0.8 * verticalTaper) * currentActive;
-
-	const safeHeight = Math.max(height, 160);
-	const safeHalfWidth = Math.max(width * 0.5, 120);
-
-	const rxRad = Math.asin(Math.min(Math.sin(MAX_TILT_RAD), (lxNorm * MAX_Z_LIFT_PX) / safeHeight));
-	const ryRad = -Math.asin(
-		clamp(
-			(lyNorm * MAX_Z_LIFT_PX) / safeHalfWidth,
-			-Math.sin(MAX_TILT_RAD),
-			Math.sin(MAX_TILT_RAD),
-		),
-	);
-
-	const rxDeg = (rxRad * 180) / Math.PI;
-	const ryDeg = (ryRad * 180) / Math.PI;
-
-	sheet.style.willChange = "transform";
-	sheet.style.transform = `perspective(${PERSPECTIVE_PX}px) rotateX(${rxDeg.toFixed(3)}deg) rotateY(${ryDeg.toFixed(3)}deg)`;
-
-	const liftIntensity = clamp(lxNorm + Math.abs(lyNorm), 0, 1);
-
-	if (shadow) {
-		const shadowOriginX = 50 + currentNx * 36;
-		const shadowOriginY = 22 + currentNy * 74;
-		const shadowShiftX = currentNx * 9 * liftIntensity;
-		const shadowShiftY = (4 + 8 * verticalTaper) * liftIntensity;
-		const shadowScale = 0.96 + 0.06 * liftIntensity;
-
-		shadow.style.willChange = "transform, opacity";
-		shadow.style.setProperty("--shadow-x", `${shadowOriginX.toFixed(1)}%`);
-		shadow.style.setProperty("--shadow-y", `${shadowOriginY.toFixed(1)}%`);
-		shadow.style.opacity = liftIntensity.toFixed(3);
-		shadow.style.transform = `translate3d(${shadowShiftX.toFixed(2)}px, ${shadowShiftY.toFixed(2)}px, 0) scale(${shadowScale.toFixed(4)})`;
+	const rig = ensureBendRig(state);
+	if (!rig || !stage) {
+		return;
 	}
 
-	if (sheen) {
-		const sheenX = 50 + currentNx * 42;
-		const sheenY = 12 + currentNy * 86;
-		sheen.style.setProperty("--sheen-x", `${sheenX.toFixed(1)}%`);
-		sheen.style.setProperty("--sheen-y", `${sheenY.toFixed(1)}%`);
-		sheen.style.opacity = (liftIntensity * 0.7).toFixed(3);
+	// Compute bend-line endpoints at x = 0 and x = width.
+	// Top ~48% of the card is strictly above the bend line for all pointer positions.
+	const u = clamp(currentNx, -1, 1);
+	const yLeft = (u >= 0 ? 0.52 + 0.53 * u : 0.52 + 0.04 * u) * height;
+	const yRight = (u >= 0 ? 0.52 - 0.04 * u : 0.52 - 0.53 * u) * height;
+
+	const alphaRad = Math.atan2(yRight - yLeft, width);
+	const alphaDeg = (alphaRad * 180) / Math.PI;
+	const cosAlpha = Math.cos(alphaRad);
+	const tanAlpha = Math.tan(alphaRad);
+
+	const px = width * 0.5;
+	const py = (yLeft + yRight) * 0.5;
+
+	// Max perpendicular distance of bottom corners below the bend line.
+	const distBottomLeft = (height - yLeft) * cosAlpha;
+	const distBottomRight = (height - yRight) * cosAlpha;
+	const maxBendDist = Math.max(24, distBottomLeft, distBottomRight);
+
+	const stripHeight = maxBendDist / STRIP_COUNT;
+	const stripWidth = Math.ceil(Math.hypot(width, height)) + 8;
+	const halfStripWidth = stripWidth * 0.5;
+
+	// Clip the stationary sheet above the bend line with slight overlap under Strip 0 to prevent hairlines.
+	const seamOffsetY = SEAM_OVERLAP_PX / Math.max(0.5, cosAlpha);
+	const clipYLeft = py + (-CLIP_OUTSET_PX - px) * tanAlpha + seamOffsetY;
+	const clipYRight = py + (width + CLIP_OUTSET_PX - px) * tanAlpha + seamOffsetY;
+	sheet.style.clipPath = `polygon(${-CLIP_OUTSET_PX}px ${-CLIP_OUTSET_PX}px, ${(width + CLIP_OUTSET_PX).toFixed(1)}px ${-CLIP_OUTSET_PX}px, ${(width + CLIP_OUTSET_PX).toFixed(1)}px ${clipYRight.toFixed(1)}px, ${-CLIP_OUTSET_PX}px ${clipYLeft.toFixed(1)}px)`;
+
+	frame.style.zIndex = "10";
+	stage.style.display = "block";
+	stage.style.perspectiveOrigin = `${(50 + u * 22).toFixed(1)}% 92%`;
+
+	rig.root.style.transform = `translate3d(${px.toFixed(2)}px, ${py.toFixed(2)}px, 0) rotateZ(${alphaDeg.toFixed(3)}deg)`;
+
+	// Stronger peel when lifting a corner, smooth upward curl when lifting bottom-center.
+	const cornerFactor = Math.abs(u);
+	const totalBendDeg =
+		(CENTER_BEND_DEG + (CORNER_BEND_DEG - CENTER_BEND_DEG) * cornerFactor) * bendAmount;
+
+	for (let i = 0; i < STRIP_COUNT; i += 1) {
+		const { hinge, clip, content, shade } = rig.strips[i];
+		const dTheta = totalBendDeg * STRIP_WEIGHTS[i];
+
+		hinge.style.width = `${stripWidth}px`;
+		hinge.style.height = `${stripHeight.toFixed(2)}px`;
+		hinge.style.top = i === 0 ? "0px" : `${stripHeight.toFixed(2)}px`;
+		hinge.style.left = i === 0 ? `${(-halfStripWidth).toFixed(2)}px` : "0px";
+		hinge.style.transform = `rotateX(${dTheta.toFixed(3)}deg)`;
+
+		const clipHeight = i === STRIP_COUNT - 1 ? stripHeight + 12 : stripHeight + STRIP_OVERLAP_PX;
+		clip.style.width = `${stripWidth}px`;
+		clip.style.height = `${clipHeight.toFixed(2)}px`;
+
+		content.style.width = `${width.toFixed(2)}px`;
+		content.style.height = `${height.toFixed(2)}px`;
+		content.style.transform = `translate3d(${halfStripWidth.toFixed(2)}px, ${(-i * stripHeight).toFixed(2)}px, 0) rotateZ(${(-alphaDeg).toFixed(3)}deg) translate3d(${(-px).toFixed(2)}px, ${(-py).toFixed(2)}px, 0)`;
+
+		shade.style.opacity = (STRIP_SHADE_CONFIG[i].maxOpacity * bendAmount).toFixed(3);
 	}
+
+	applyShadowState(shadow, u, bendAmount);
 }
 
 function stopCardAnimation(state: CardState): void {
@@ -123,7 +276,7 @@ function resetCard(state: CardState): void {
 	state.targetNy = 0;
 	state.currentNx = 0;
 	state.currentNy = 0;
-	applyPaperState(state);
+	clearPaperState(state);
 }
 
 function stepCard(state: CardState, now: number): void {
@@ -168,8 +321,8 @@ function updatePointerTarget(state: CardState, event: PointerEvent): void {
 	if (rect.width <= 0 || rect.height <= 0) {
 		return;
 	}
-	state.width = rect.width;
-	state.height = rect.height;
+	state.width = state.sheet.offsetWidth || rect.width;
+	state.height = state.sheet.offsetHeight || rect.height;
 	state.targetNx = clamp(((event.clientX - rect.left) / rect.width) * 2 - 1, -1, 1);
 	state.targetNy = clamp((event.clientY - rect.top) / rect.height, 0, 1);
 }
@@ -190,9 +343,10 @@ function bindCard(frame: HTMLElement): void {
 		frame,
 		sheet,
 		shadow: frame.querySelector<HTMLElement>("[data-paper-shadow]"),
-		sheen: frame.querySelector<HTMLElement>("[data-paper-sheen]"),
-		width: frame.offsetWidth,
-		height: frame.offsetHeight,
+		stage: frame.querySelector<HTMLElement>("[data-paper-bend-stage]"),
+		rig: null,
+		width: sheet.offsetWidth,
+		height: sheet.offsetHeight,
 		hovering: false,
 		targetNx: 0,
 		targetNy: 0,
@@ -213,7 +367,6 @@ function bindCard(frame: HTMLElement): void {
 		state.hovering = true;
 		state.targetActive = 1;
 		updatePointerTarget(state, event);
-		// Seed direction on fresh entry so lift starts toward the entry side without snapping.
 		if (state.currentActive <= SETTLE_EPSILON) {
 			state.currentNx = state.targetNx;
 			state.currentNy = state.targetNy;
