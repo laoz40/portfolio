@@ -150,8 +150,7 @@
 		transform: translateY(-0.4rem);
 		transition:
 			opacity 220ms ease,
-			transform 220ms ease,
-			filter 220ms ease;
+			transform 220ms ease;
 	}
 
 	nav.is-scrolled .nav-sheet {
@@ -300,7 +299,6 @@
 			transition:
 				transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
 				opacity 140ms ease 200ms;
-			will-change: transform, opacity;
 		}
 		nav.is-scrolled .nav-sheet {
 			opacity: 1;
@@ -315,6 +313,7 @@
 			transition:
 				transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
 				opacity 100ms ease 0s;
+			will-change: transform, opacity;
 		}
 		.nav-paper {
 			border: none;
@@ -326,7 +325,6 @@
 			transition:
 				transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
 				visibility 0s 260ms;
-			will-change: transform;
 		}
 		nav.is-open .nav-links {
 			transform: translate3d(0, 0, 0);
@@ -334,6 +332,7 @@
 			transition:
 				transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
 				visibility 0s 0s;
+			will-change: transform;
 		}
 		.nav-links .nav-link {
 			flex: none;
@@ -353,6 +352,7 @@
 		.nav-links,
 		.menu-toggle path {
 			transition: none;
+			will-change: auto;
 		}
 		nav.nav-fade-in {
 			animation: none;
